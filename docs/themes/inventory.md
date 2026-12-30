@@ -30,5 +30,3 @@ Nama dikelompokkan atau dipendekkan untuk pencarian. Semua entri selain Art Sund
 ## Implikasi untuk produk
 
 Gunakan kategori, gambar pratinjau, nama dan tombol demo dengan label yang membedakan varian. Tampilkan hanya kategori yang memiliki tema terdaftar dan disetujui. Gunakan data registri dan aset lokal. Harga, pemesanan WhatsApp, layanan RSVPKIT, fotobooth dan materi Story IG tidak menjadi dependensi MVP. RSVP akan memakai layanan bersama aplikasi sendiri.
-
-

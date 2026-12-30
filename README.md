@@ -32,5 +32,3 @@ Buka URL lokal dari terminal. Hentikan Vite dengan Ctrl+C. Sesudah semua klien d
 ## Penambahan tema
 
 Catat izin dalam [inventaris](docs/themes/inventory.md). Ikuti contoh [visual](docs/themes/art-sunda/reference.md), [gerak](docs/themes/art-sunda/animation-spec.md), [aset](docs/themes/art-sunda/assets.md) dan [QA](docs/themes/art-sunda/qa.md). Daftarkan manifest berversi, skema pengaturan, aset lokal yang diizinkan dan renderer lazy. Uji data kosong, pergantian tema dan isolasi gaya. Aktifkan sesudah persetujuan pemilik.
-
-

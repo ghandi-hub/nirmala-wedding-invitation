@@ -150,7 +150,7 @@
 		.moving { animation: slideBoth linear infinite; }
 		.paused, .strip:hover .moving { animation-play-state: paused; }
 	}
-	
+
 	.track { width: max-content; min-width: 100%; }
 	@keyframes slideBoth { to { transform: translateX(-50%); } }
 	.count h2 { font: 36px/1 Georgia, serif; margin: 18px 0 30px; padding-left: 58px; }
