@@ -28,6 +28,17 @@
 
 <h1>Daftar tamu</h1>
 
+<section class="summary" aria-label="Ringkasan RSVP">
+	<h2>Ringkasan RSVP</h2>
+	<dl>
+		<div><dt>Total tamu</dt><dd data-testid="total-guests">{data.summary.totalGuests}</dd></div>
+		<div><dt>Hadir</dt><dd data-testid="attending-guests">{data.summary.attendingGuests}</dd></div>
+		<div><dt>Jumlah hadir</dt><dd data-testid="attending-count">{data.summary.attendingCount}</dd></div>
+		<div><dt>Tidak hadir</dt><dd data-testid="not-attending-guests">{data.summary.notAttendingGuests}</dd></div>
+		<div><dt>Belum menjawab</dt><dd data-testid="unanswered-guests">{data.summary.unansweredGuests}</dd></div>
+	</dl>
+</section>
+
 {#if form?.message}
 	<section class="notice" role="status" aria-live="polite">
 		<p>{form.message}</p>
@@ -56,13 +67,21 @@
 </form>
 
 <table>
-	<thead><tr><th>Nama</th><th>Maksimal</th><th>Status</th><th>Aksi</th></tr></thead>
+	<thead><tr><th>Nama</th><th>Maksimal</th><th>Status</th><th>RSVP</th><th>Aksi</th></tr></thead>
 	<tbody>
 		{#each data.guests as guest (guest.id)}
 			<tr>
 				<td>{guest.displayName}</td>
 				<td>{guest.maxAttendees}</td>
-				<td>{guest.revokedAt ? 'Dicabut' : 'Aktif'}</td>
+				<td>
+					{#if guest.revokedAt}
+						Dicabut
+					{:else if guest.attending !== null}
+						{guest.attending ? 'Hadir' : 'Tidak hadir'} ({guest.attendeeCount})
+					{:else}
+						Menunggu RSVP
+					{/if}
+				</td>
 				<td class="actions">
 					{#if !guest.revokedAt}
 						<form method="POST" action="?/revoke">
@@ -83,6 +102,40 @@
 		{/each}
 	</tbody>
 </table>
+
+<section class="wishes" aria-label="Moderasi ucapan">
+	<h2>Ucapan</h2>
+	<form method="GET" class="filter">
+		<input type="hidden" name="invitation" value={data.selectedId} />
+		<label>Status
+			<select name="wishStatus">
+				<option value="" selected={data.wishStatus === ''}>Semua</option>
+				<option value="pending" selected={data.wishStatus === 'pending'}>Menunggu</option>
+				<option value="approved" selected={data.wishStatus === 'approved'}>Disetujui</option>
+				<option value="rejected" selected={data.wishStatus === 'rejected'}>Ditolak</option>
+			</select>
+		</label>
+		<button type="submit">Tampilkan</button>
+	</form>
+	{#each data.wishes as wish (wish.id)}
+		<article class="wish" data-wish-id={wish.id}>
+			<p><strong>{wish.displayName}</strong> · {wish.status === 'pending' ? 'Menunggu' : wish.status === 'approved' ? 'Disetujui' : 'Ditolak'}</p>
+			<p>{wish.body}</p>
+			<div class="actions">
+				<form method="POST" action="?/moderate">
+					<input type="hidden" name="wishId" value={wish.id} />
+					<button name="decision" value="approved" type="submit">Setujui</button>
+				</form>
+				<form method="POST" action="?/moderate">
+					<input type="hidden" name="wishId" value={wish.id} />
+					<button name="decision" value="rejected" type="submit">Tolak</button>
+				</form>
+			</div>
+		</article>
+	{:else}
+		<p>Tidak ada ucapan.</p>
+	{/each}
+</section>
 
 <style>
 	.notice { margin: 16px 0; padding: 12px 16px; border: 1px solid #0a7; background: #f2fbf7; max-width: 640px; }

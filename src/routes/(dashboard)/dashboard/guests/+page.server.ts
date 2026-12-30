@@ -1,6 +1,7 @@
 import { fail } from '@sveltejs/kit';
 import { and, desc, eq, isNull } from 'drizzle-orm';
 import { createGuest, regenerateGuest, revokeGuest } from '$lib/server/services/guests';
+import { listGuestRsvp, listWishes, moderateWish, rsvpSummary } from '$lib/server/services/moderation';
 import { getDatabase } from '$lib/server/db/client';
 import { guests, invitations, memberships } from '$lib/server/db/schema';
 import type { Actions, PageServerLoad } from './$types';
@@ -31,7 +32,23 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 			maxAttendees: guests.maxAttendees, revokedAt: guests.revokedAt
 		}).from(guests).where(eq(guests.invitationId, selected.id)).orderBy(desc(guests.id))
 		: [];
-	return { invitations: owned, selectedId: selected?.id, guests: rows };
+	const emptySummary = { totalGuests: 0, attendingGuests: 0, notAttendingGuests: 0, unansweredGuests: 0, attendingCount: 0 };
+	const summary = selected ? await rsvpSummary(db, userId, selected.id) : null;
+	const wishStatus = url.searchParams.get('wishStatus') ?? undefined;
+	const wishList = selected ? await listWishes(db, userId, selected.id, wishStatus) : null;
+	const rsvpRows = selected ? await listGuestRsvp(db, userId, selected.id) : null;
+	const rsvpByGuest = new Map((rsvpRows ?? []).map((row) => [row.id, row]));
+	return {
+		invitations: owned, selectedId: selected?.id,
+		summary: summary?.ok ? summary.summary : emptySummary,
+		wishes: wishList?.ok ? wishList.wishes : [],
+		wishStatus: wishStatus ?? '',
+		guests: rows.map((guest) => ({
+			...guest,
+			attending: rsvpByGuest.get(guest.id)?.attending ?? null,
+			attendeeCount: rsvpByGuest.get(guest.id)?.attendeeCount ?? null
+		}))
+	};
 };
 
 function personalLink(url: URL, slug: string, token: string) {
@@ -66,6 +83,21 @@ export const actions: Actions = {
 		return {
 			message: 'Tautan baru dibuat. Tautan lama tidak lagi berlaku. Simpan tautan berikut sekarang.',
 			personalLink: personalLink(url, result.slug, result.token)
+		};
+	},
+	moderate: async ({ request, locals }) => {
+		const form = await request.formData();
+		const wishId = single(form.get('wishId'));
+		const decision = single(form.get('decision'));
+		if (decision !== 'approved' && decision !== 'rejected') {
+			return fail(400, { message: 'Keputusan moderasi tidak valid.' });
+		}
+		const result = await moderateWish(getDatabase(), locals.user!.id, wishId, decision);
+		if (!result.ok) return fail(result.status, { message: result.message });
+		return {
+			message: decision === 'approved'
+				? 'Ucapan disetujui dan tampil di undangan.'
+				: 'Ucapan ditolak dan tidak ditampilkan.'
 		};
 	}
 };

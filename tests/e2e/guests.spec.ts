@@ -50,7 +50,7 @@ test('create guest shows personal link once, revoke and regenerate rotate access
 	expect(htmlAfterReload).not.toContain(firstLink.split('?guest=')[1]);
 	// Row present with active status
 	const createdRow = page.getByRole('row', { name: new RegExp(name) });
-	await expect(createdRow).toContainText('Aktif');
+	await expect(createdRow).toContainText('Menunggu RSVP');
 
 	// Guest link works: open in fresh context, RSVP form accepts the guest
 	const guestContext = await browser.newContext();
