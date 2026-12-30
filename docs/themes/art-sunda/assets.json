@@ -102,5 +102,13 @@
     "format": "png",
     "bytes": 65740,
     "sha256": "b467913e5f41e4b5d512aa40c9941fa5e72ff1831adb9e6d8d7bcd189e568630"
+  },
+  {
+    "file": "opening.mp4",
+    "width": 540,
+    "height": 960,
+    "format": "mp4",
+    "bytes": 2730608,
+    "sha256": "084c90690c78c8226e2da963dd1c5499d91991c983a5895bc69baaa8a0defc86"
   }
 ]

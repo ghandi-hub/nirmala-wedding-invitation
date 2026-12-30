@@ -19,6 +19,8 @@ for (const [width,height] of [[360,800],[390,844],[430,932],[768,1024],[1440,900
     await open.focus();
     await page.keyboard.press('Enter'); }
     await expect(open).toHaveCount(0);
+    await expect(page.locator('video')).toHaveCount(0);
+    await expect(page.getByLabel('Pembukaan').locator('h1')).toHaveCSS('opacity','1');
     await expect(page.getByRole('link',{name:/Save the Date/i})).toHaveAttribute('href',/^https:\/\/calendar.google.com/);
     await expect(page.locator('a[href*="google.com/maps"]')).toHaveCount(2);
     await page.getByRole('button',{name:'Buka foto 1',exact:true}).click();
@@ -49,6 +51,17 @@ test('Gerak pembukaan dan pemulihan sampul',async({page},info)=>{
     await page.screenshot({path:info.outputPath('opening-'+ms+'.jpg')});
   }
   await expect(page.getByLabel('Sampul')).toHaveCount(0);
+  const hero = page.getByLabel('Pembukaan');
+  const video = hero.locator('video');
+  await expect.poll(() => video.evaluate(v => (v as HTMLVideoElement).currentTime)).toBeGreaterThan(1);
+  await expect(hero.locator('img')).toHaveCSS('opacity','0');
+  for (const seconds of [3,6.5,8,9.5]) {
+    await page.waitForFunction(t => (document.querySelector('video')?.currentTime ?? 0) >= t, seconds);
+    await page.screenshot({path:info.outputPath('landscape-'+seconds+'.jpg')});
+  }
+  await expect(hero.locator('img')).toHaveCSS('opacity','1');
+  await expect(hero.locator('h1')).toHaveText('Awan & Embun');
+  await expect.poll(() => video.evaluate(v => (v as HTMLVideoElement).ended)).toBe(true);
   await page.getByLabel('Jeda tayangan foto').click();
   const groups = await page.locator('.track').evaluate(el=>[el.getBoundingClientRect().width,el.children[0]?.getBoundingClientRect().width]);
   expect(groups[0]).toBeCloseTo(2*Number(groups[1]), 1);

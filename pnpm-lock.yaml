@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      '@fontsource/cormorant-infant':
+        specifier: ^6.0.1
+        version: 6.0.1
       '@fontsource/pinyon-script':
         specifier: ^6.0.1
         version: 6.0.1
@@ -580,6 +583,9 @@ packages:
   '@eslint/plugin-kit@0.7.3':
     resolution: {integrity: sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
+
+  '@fontsource/cormorant-infant@6.0.1':
+    resolution: {integrity: sha512-Imkq1BbKtCuat7ShLHx4dBfErztO+iNPyLpOB6Qql/ubknF8udGekjeWEy4Q41boI280NPT9OM3iq/tg1kcOfw==}
 
   '@fontsource/pinyon-script@6.0.1':
     resolution: {integrity: sha512-rFXwQmLgSasWjQimnuxd4iUGlq1u01MTZhNasPKJcR+ci7uMhRw0n6d95OocJe2gdRwYqi2zE6MWg+CofqkGBg==}
@@ -2337,6 +2343,8 @@ snapshots:
     dependencies:
       '@eslint/core': 1.2.1
       levn: 0.4.1
+
+  '@fontsource/cormorant-infant@6.0.1': {}
 
   '@fontsource/pinyon-script@6.0.1': {}
 

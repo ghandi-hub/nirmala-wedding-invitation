@@ -29,3 +29,4 @@ Setiap fase implementasi wajib menjalankan seluruh perintah mutu di README. Lapo
 - [x] Renderer, fixture, aset dan animasi awal Art Sunda. Rute /themes/art-sunda?to=Rani+dan+Dimas. Tanpa publikasi atau mutasi. Lihat docs/themes/art-sunda/qa.md.
 - [x] Install frozen, check, lint, 23 uji Vitest, 12 uji Chrome dan build adapter-node berhasil.
 - [ ] Audio berizin belum tersedia. Pengujian audio dan persetujuan visual belum selesai. Lanjutkan integrasi publik dan transaksi pada Phase 3 setelah tinjauan.
+- [x] Koreksi pembukaan Art Sunda dengan video latar tanpa audio, zoom judul dan potret bertahap. 23 tes Vitest dan 12 Playwright lulus pada pengujian ulang.

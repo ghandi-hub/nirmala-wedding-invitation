@@ -21,6 +21,7 @@
     "db:test": "tsx scripts/database.ts test"
   },
   "dependencies": {
+    "@fontsource/cormorant-infant": "^6.0.1",
     "@fontsource/pinyon-script": "^6.0.1",
     "@fontsource/playfair-display": "^6.0.1",
     "drizzle-orm": "0.45.4",

@@ -19,6 +19,7 @@ export const artSunda: ThemeManifest<ArtSundaSettings> = Object.freeze({
 		features: ['audio', 'countdown', 'gallery', 'stories', 'gifts', 'rsvp', 'wishes'],
 		motion: 'full',
 		assets: [
+            { role: 'opening', path: '/themes/art-sunda/opening.mp4', required: false },
             { role: 'land', path: '/themes/art-sunda/land.webp', required: true },
             { role: 'crest', path: '/themes/art-sunda/wayang.png', required: false },
 			{ role: 'cover', path: '/themes/art-sunda/cover.webp', required: true },
