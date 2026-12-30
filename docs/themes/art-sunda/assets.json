@@ -1,0 +1,106 @@
+[
+  {
+    "file": "cover.webp",
+    "width": 900,
+    "height": 1600,
+    "format": "webp",
+    "bytes": 224060,
+    "sha256": "ccfe76b9195593cbda4c3daa5bfe657b9d8212dd1f0c041c88a0fb16650b49b7"
+  },
+  {
+    "file": "flowers.webp",
+    "width": 488,
+    "height": 606,
+    "format": "webp",
+    "bytes": 34070,
+    "sha256": "5216364acd702564b7fe878df8c5fcebc7f6addc106999b40cf66b5a5f22369a"
+  },
+  {
+    "file": "land.webp",
+    "width": 900,
+    "height": 1600,
+    "format": "webp",
+    "bytes": 269206,
+    "sha256": "fa3e38ffd7aaf4d06c822f0c30817fd7a10e2407af73c2270a00dbac9b1e6c3a"
+  },
+  {
+    "file": "photo-1.jpg",
+    "width": 412,
+    "height": 412,
+    "format": "jpeg",
+    "bytes": 47091,
+    "sha256": "5ace37d41bfd181d2e6efd2ac67b4947b8728e41046ebadab0d87f69fdeb89db"
+  },
+  {
+    "file": "photo-2.jpg",
+    "width": 412,
+    "height": 412,
+    "format": "jpeg",
+    "bytes": 48629,
+    "sha256": "8992d6b7b31166b94168cc2082885c7336376447fcbb40d582224e690397469a"
+  },
+  {
+    "file": "photo-3.jpg",
+    "width": 412,
+    "height": 412,
+    "format": "jpeg",
+    "bytes": 34003,
+    "sha256": "eee126ac7acfeafc36421d44a0c4abb6b14371d1e92ef502ee5c01a3f0e18a4a"
+  },
+  {
+    "file": "photo-4.jpg",
+    "width": 412,
+    "height": 412,
+    "format": "jpeg",
+    "bytes": 53409,
+    "sha256": "c55b0ee85ccc038f02f8827bb6ebaa7588a3e3828f98897ce74b78139209945e"
+  },
+  {
+    "file": "photo-5.jpg",
+    "width": 412,
+    "height": 412,
+    "format": "jpeg",
+    "bytes": 48596,
+    "sha256": "63add481f31af4b0466631764fb82b9e2e3d6a00c62c4312de1d01ef941aba55"
+  },
+  {
+    "file": "photo-6.jpg",
+    "width": 412,
+    "height": 412,
+    "format": "jpeg",
+    "bytes": 50892,
+    "sha256": "5eca9c26d409bd77c9fa2f6659e8160e1b63828994a53f94f1647ab755eba4ce"
+  },
+  {
+    "file": "photo-7.jpg",
+    "width": 412,
+    "height": 412,
+    "format": "jpeg",
+    "bytes": 52116,
+    "sha256": "53bfe520b3a11d55029c0d3059fbd55b9545d8f2065dcd03d1227f190ef99670"
+  },
+  {
+    "file": "photo-8.jpg",
+    "width": 412,
+    "height": 412,
+    "format": "jpeg",
+    "bytes": 51417,
+    "sha256": "4996274e0b561a1f9925bf2e5f24d9fc678ed0d16bc64ed1d1e4f00a60bdde74"
+  },
+  {
+    "file": "photo-9.jpg",
+    "width": 412,
+    "height": 412,
+    "format": "jpeg",
+    "bytes": 53492,
+    "sha256": "ae90d7a12c85137a4a0361cd2278a602777a02e0fd6fc5b909187a6b56bb64e1"
+  },
+  {
+    "file": "wayang.png",
+    "width": 220,
+    "height": 228,
+    "format": "png",
+    "bytes": 65740,
+    "sha256": "b467913e5f41e4b5d512aa40c9941fa5e72ff1831adb9e6d8d7bcd189e568630"
+  }
+]
