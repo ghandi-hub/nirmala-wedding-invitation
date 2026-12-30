@@ -24,3 +24,36 @@ Tes mencakup SSR, header privat, nama berbahaya, keyboard, sentuhan emulasi, nam
 Uji ulang gerak 390×844 dengan video aktif. Bandingkan opening-750.jpg dan landscape-{3,6.5,8,9.5}.jpg dalam hasil Playwright dengan referensi pada waktu sepadan. Urutan latar dan masuknya potret sudah diperiksa manual. Foto dan crop fiktif berbeda, resolusi video diturunkan, perlambatan jaringan dapat menggeser sinkronisasi teks. Lima ukuran menguji mode gerak minimal. Belum ada persetujuan akhir.
 
 Pemilik menyetujui animasi pembukaan setelah koreksi. Phase 3 memakai renderer yang sama untuk demo dan publik. Pengujian ulang mencakup formulir publik PostgreSQL dengan data fiktif, terpisah dari simulasi di rute tema. Persetujuan akhir seluruh tema tetap pada Phase 5.
+
+## Phase 4 Batch 4 · QA, accessibility, security, performance
+
+Bukti otomatis dijalankan 30 Desember 2026 pada `pnpm test:e2e` (Chromium lokal, base URL `http://127.0.0.1:4178`, database `wedding_test`). Semua 33 tes lulus.
+
+- Viewport 360x800, 390x844, 430x932, 768x1024, 1440x900: tidak ada overflow horizontal (`scrollWidth <= innerWidth`) dan tidak ada `pageerror` (`tests/e2e/qa.spec.ts`).
+- Keyboard: tombol Buka Undangan dapat difokus lalu dibuka dengan Enter; dialog foto tertutup dengan Escape.
+- Reduced motion: tidak ada elemen `video` pada pembukaan; judul pembukaan `opacity: 1`.
+- XSS: `?to=<script>alert(1)</script>` tidak dirender sebagai elemen script maupun teks skrip.
+- Header: `cache-control: private, no-store`, `referrer-policy: no-referrer`, `x-robots-tag: noindex`, `x-content-type-options: nosniff`, `x-frame-options: DENY`, `permissions-policy: camera=(), microphone=(), geolocation=()`, `cross-origin-opener-policy: same-origin`. Route dashboard tanpa sesi mengembalikan redirect 3xx.
+- Tidak ada console error setelah sampul dibuka.
+
+### Kinerja lab (bukan data lapangan)
+
+Diukur sekali via `tests/e2e/lab-metrics.spec.ts` pada 390x844, sesi dev server lokal:
+
+| Metrik | Nilai |
+| --- | --- |
+| LCP | 6660 ms |
+| CLS | 0.0012 |
+| TTFB | 6256 ms |
+| DOMContentLoaded | 6303 ms |
+| Transfer | 9158574 byte |
+| Request | 107 |
+
+Catatan: angka ini dari dev server lokal dengan 9 foto fixture 412x412 dan tanpa kompresi/CDN, jadi tidak mewakili produksi. TTFB mendominasi LCP; transfer besar karena aset fixture dan mode dev. Pengukuran produksi (build adapter-node + cache/kompresi) belum dilakukan.
+
+### Known deviations
+
+- Belum ada tangkapan visual terkalibrasi terhadap referensi pemilik.
+- Clipboard perangkat nyata dan audio nyata belum diuji.
+- LCP/TTFB pada dev server tinggi; perlu diukur ulang setelah build produksi.
+- Sign-off owner untuk Art Sunda belum ada.

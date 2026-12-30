@@ -136,6 +136,7 @@ it('moderation approves a wish, audits moderator, and is idempotent', async () =
 	const result = await moderateWish(db, userA, wishA, 'approved');
 	expect(result.ok).toBe(true);
 	const [row] = await db.select().from(wishes).where(eq(wishes.id, wishA));
+	if (!row) throw new Error('wish hilang');
 	expect(row.status).toBe('approved');
 	expect(row.moderatedBy).toBe(userA);
 	expect(row.moderatedAt).not.toBeNull();
@@ -149,6 +150,7 @@ it('moderation rejects another workspace wish with 404 and leaves it pending', a
 	if (result.ok) return;
 	expect(result.status).toBe(404);
 	const [row] = await db.select().from(wishes).where(eq(wishes.id, wishB));
+	if (!row) throw new Error('wish hilang');
 	expect(row.status).toBe('pending');
 });
 
