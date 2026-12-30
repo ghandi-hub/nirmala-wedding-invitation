@@ -63,6 +63,7 @@ test('create guest shows personal link once, revoke and regenerate rotate access
 	// Revoke: row flips to Dicabut, old link no longer grants guest access
 	const row = page.getByRole('row', { name: new RegExp(name) });
 	await row.getByRole('button', { name: 'Cabut tautan' }).click();
+	await row.getByRole('button', { name: 'Ya, cabut' }).click();
 	await expect(page.getByText('Tautan tamu dicabut')).toBeVisible();
 	await expect(page.getByRole('row', { name: new RegExp(name) }).getByText('Dicabut')).toBeVisible();
 
