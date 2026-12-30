@@ -3,5 +3,5 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   plugins: [sveltekit()],
-  test: { include: ['tests/**/*.test.ts'] }
+  test: { fileParallelism: false, include: ['tests/**/*.test.ts'] }
 });
