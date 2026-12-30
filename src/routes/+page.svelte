@@ -16,9 +16,9 @@
     </svg>
     <p class="label">Undangan pernikahan</p>
     {#if data.catalog.length}
-      <h1>Koleksi tema</h1>
+      <h1>{data.catalog.length === 1 ? data.catalog[0]?.displayName : "Koleksi tema"}</h1>
       {#each data.catalog as theme (theme.slug)}
-        <p>{theme.displayName} · {theme.category}</p>
+        <p>{theme.category} · Undangan digital</p>
       {/each}
     {:else}
       <h1>Art Sunda</h1>

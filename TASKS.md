@@ -11,7 +11,7 @@
 
 - [x] **1 · Fondasi.** Setelah disetujui, inisialisasi Git lokal, siapkan Node LTS dan PostgreSQL lokal terisolasi. Audit PATH menemukan Node 25.9.0, pnpm 10.33.0, docker dan psql tidak ditemukan. Periksa instalasi di luar PATH atau siapkan Compose. Verifikasi versi, scaffold, lockfile, env contoh, skrip mutu, kontrak, registry, schema, SQL hasil review dan seed dua workspace. Buktikan migrasi dari database kosong, koneksi, dev SSR dan build. Uji validasi manifest, zona waktu, slug, FK dan penolakan lintas workspace.
 - [ ] **2 · Art Sunda.** Minta ekspor sumber, aset visual dan lisensi font dari pemilik. Audio opsional harus memenuhi aturan proyek. Gunakan fixture fiktif. Implementasikan sampul, gerak dan bagian yang disetujui. Uji tanpa hotlink, dengan keyboard, sentuhan, reduced motion, audio uji, galeri dan lima viewport. Catat perbedaan.
-- [ ] **3 · Publik.** Hubungkan data dan layanan ke route. Uji XSS, encoding rusak, nama panjang, draft, cache, waktu lampau, peta, kalender, salin hadiah, retry RSVP paralel, ucapan termoderasi dan tema alternatif khusus tes tanpa kehilangan konten.
+- [x] **3 · Publik.** Hubungkan data dan layanan ke route. Uji XSS, encoding rusak, nama panjang, draft, cache, waktu lampau, peta, kalender, salin hadiah, retry RSVP paralel, ucapan termoderasi dan tema alternatif khusus tes tanpa kehilangan konten.
 - [ ] **4 · Dashboard.** Sesi, editor, tamu, media, pratinjau dan publikasi. Uji login gagal, CRUD, token kedaluwarsa, isolasi admin, penolakan unggahan, moderasi, kegagalan jaringan dan pencabutan publikasi.
 - [ ] **5 · Penerimaan.** Sepakati toleransi visual, bandingkan bagian dan rekaman pada lima viewport, audit aksesibilitas, privasi, keamanan dan performa seluler. Verifikasi image Docker lokal. Minta persetujuan tema pertama. Deployment terpisah atas izin pemilik.
 - [ ] **6 · Perluasan.** Setelah tema pertama diterima, audit satu tema berizin berikutnya, ulangi QA dan pastikan layanan domain tetap bersama.
@@ -28,5 +28,11 @@ Setiap fase implementasi wajib menjalankan seluruh perintah mutu di README. Lapo
 
 - [x] Renderer, fixture, aset dan animasi awal Art Sunda. Rute /themes/art-sunda?to=Rani+dan+Dimas. Tanpa publikasi atau mutasi. Lihat docs/themes/art-sunda/qa.md.
 - [x] Install frozen, check, lint, 23 uji Vitest, 12 uji Chrome dan build adapter-node berhasil.
-- [ ] Audio berizin belum tersedia. Pengujian audio dan persetujuan visual belum selesai. Lanjutkan integrasi publik dan transaksi pada Phase 3 setelah tinjauan.
+- [ ] Audio berizin belum tersedia. Pengujian audio dan persetujuan visual belum selesai. Animasi pembukaan diterima pemilik sebelum Phase 3.
 - [x] Koreksi pembukaan Art Sunda dengan video latar tanpa audio, zoom judul dan potret bertahap. 23 tes Vitest dan 12 Playwright lulus pada pengujian ulang.
+
+## Bukti Phase 3 · undangan berbasis PostgreSQL
+
+- [x] Load publik terisolasi, tautan privat, SSR dan metadata, 404 draft dan arsip, respons RSVP transaksional, ucapan menunggu moderasi, kontrol laju dan pergantian tema di layanan server. Skema awal mencukupi tanpa migrasi tambahan.
+- [x] Install frozen, check tanpa peringatan, lint, 35 tes Vitest, 14 Playwright dan build Node lulus. Uji build di loopback membuktikan halaman publik HTTP 200 tanpa cache bersama dan formulir pribadi dengan batas dua orang. Cara menjalankan di README.
+- [ ] Phase 4 mencakup login, pengelolaan undangan, kontrol pemilihan tema, unggahan privat, pembuatan tautan tamu, rekap, moderasi, pratinjau dan publikasi. Baru satu tema diizinkan. Tema kedua hanya dipakai sebagai pengganti di tes isolasi.

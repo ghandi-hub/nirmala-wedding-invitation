@@ -1,6 +1,6 @@
 # Platform undangan pernikahan
 
-Phase 2 menyediakan [demo Art Sunda](http://127.0.0.1:4173/themes/art-sunda?to=Rani+dan+Dimas) pada build lokal port 4173. Untuk pnpm dev gunakan /themes/art-sunda pada port yang dicetak terminal. Demo memakai fixture fiktif tanpa mutasi. Tema belum diaktifkan di database. Belum ada dashboard atau undangan publik. Lihat [PRD](docs/PRD.md), [arsitektur](docs/architecture/overview.md), [database](docs/architecture/db.md) dan [tahapan](TASKS.md).
+Phase 3 mempertahankan [demo Art Sunda](http://127.0.0.1:4173/themes/art-sunda?to=Rani+dan+Dimas) pada build lokal port 4173. Untuk pnpm dev gunakan /themes/art-sunda pada port yang dicetak terminal. Demo memakai fixture fiktif tanpa mutasi. Art Sunda aktif pada fixture PostgreSQL. Dashboard belum tersedia. Lihat [PRD](docs/PRD.md), [arsitektur](docs/architecture/overview.md), [database](docs/architecture/db.md) dan [tahapan](TASKS.md).
 
 ## Prasyarat
 
@@ -29,6 +29,23 @@ Buka URL lokal dari terminal. Hentikan Vite dengan Ctrl+C. Sesudah semua klien d
 3. Periksa [SQL awal](drizzle/0000_foundation.sql), jalankan `pnpm db:migrate` lalu `pnpm db:seed`. Fixture dua workspace memakai akun fiktif tanpa login. Untuk perubahan berikutnya gunakan `pnpm db:generate` dan tinjau SQL baru sebelum penerapan. Jangan ubah migrasi yang sudah digunakan.
 4. Jalankan `pnpm dev`. Untuk pengujian, jalankan `pnpm exec playwright install chromium` atau isi PLAYWRIGHT_CHANNEL=chrome untuk Chrome yang tersedia.
 5. Jalankan `pnpm check`, `pnpm lint`, `pnpm test`, `pnpm test:e2e` dan `pnpm build`. Kedua perintah tes menjalankan migrasi wedding_test. Vitest mengisi fixture, Playwright menjalankan dev server terpisah di 127.0.0.1 port 4178. Gunakan `node --env-file=.env build` dengan HOST=127.0.0.1 untuk memeriksa hasil adapter secara lokal. Deployment membutuhkan izin.
+## Undangan publik dan uji RSVP lokal
+
+Setelah migrasi dan seed, buka [undangan contoh](http://127.0.0.1:4173/invitation/awan-dan-embun?to=Rani+dan+Dimas). Rute ini membaca PostgreSQL. Nama di query hanya mengubah sapaan. Ucapan disimpan sebagai pending, sedangkan RSVP memerlukan tautan pribadi. Rute /themes/art-sunda tetap berupa simulasi. Seed memperbarui tema, profil, peta dan rekening fiktif pada ID fixture yang sudah ada. Gunakan hanya pada database lokal khusus proyek.
+
+Untuk menguji tautan pribadi di Windows, siapkan PATH seperti di atas dan jalankan langkah ini jika server belum aktif.
+
+```powershell
+pnpm db:guest
+pnpm build
+$env:HOST = '127.0.0.1'
+$env:PORT = '4173'
+$env:ORIGIN = 'http://127.0.0.1:4173'
+node --env-file=.env build
+```
+
+Buka `%USERPROFILE%\.wedding-local\rsvp.html` di browser, lalu ikuti tautannya. Berkas ini bersifat pribadi dan hanya untuk pengembangan. Setiap pemanggilan `pnpm db:guest` mengganti token tamu fiktif dan membatalkan tautan sebelumnya. Jangan membagikan berkas atau menyertakannya di Git. Untuk mencoba akses anonim kembali, gunakan jendela privat baru. Tes otomatis memakai wedding_test dan membuat tamu sementara sendiri.
+
 ## Penambahan tema
 
 Catat izin dalam [inventaris](docs/themes/inventory.md). Ikuti contoh [visual](docs/themes/art-sunda/reference.md), [gerak](docs/themes/art-sunda/animation-spec.md), [aset](docs/themes/art-sunda/assets.md) dan [QA](docs/themes/art-sunda/qa.md). Daftarkan manifest berversi, skema pengaturan, aset lokal yang diizinkan dan renderer lazy. Uji data kosong, pergantian tema dan isolasi gaya. Aktifkan sesudah persetujuan pemilik.

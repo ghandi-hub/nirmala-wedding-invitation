@@ -1,18 +1,19 @@
 <script lang="ts">
 	import type { InvitationViewModel } from '$lib/domain/invitations';
 
-	let { invitation }: { invitation: InvitationViewModel } = $props();
+	import ResponseForm from "$lib/components/invitation/ResponseForm.svelte";
+  let { invitation, interactive }: { invitation: InvitationViewModel; interactive: boolean } = $props();
 	let dialog = $state<HTMLDialogElement>();
 	let opened = $state(false);
 	let selected = $state(0);
 	let active = $derived(invitation.gallery[selected]);
 	let copied = $state(-1);
 	let copyNotice = $state('');
-	let attending = $state(true);
-	let rsvpNotice = $state('');
-	let wishNotice = $state('');
+
+
+
 	let closing = $derived(invitation.gallery[0] ?? invitation.cover);
-	const demoNotice = 'Ini hanya pratinjau. Data tidak disimpan atau dikirim.';
+
 
 	function advance(delta: number) {
 		const count = invitation.gallery.length;
@@ -118,26 +119,7 @@
 		{@render backdrop(closing)}
 		<h2 data-reveal>RSVP</h2>
 		<p>Bantu kami mempersiapkan jamuan yang hangat dengan mengonfirmasi kehadiran Anda.</p>
-		<div class="fields" data-reveal>
-			<label>Nama<input type="text" placeholder="Nama" maxlength="80" autocomplete="off" /></label>
-			<label>Konfirmasi kehadiran
-				<select bind:value={attending}>
-					<option value={true}>Hadir</option>
-					<option value={false}>Tidak hadir</option>
-				</select>
-			</label>
-			{#if attending}
-				<label>Jumlah
-					<select>
-						{#each Array(Math.min(20, invitation.rsvp.maxAttendees ?? 1)).keys() as index (index)}
-							<option>{index + 1} orang</option>
-						{/each}
-					</select>
-				</label>
-			{/if}
-			<button type="button" onclick={() => rsvpNotice = demoNotice}>Coba RSVP</button>
-			<p role="status">{rsvpNotice}</p>
-		</div>
+		<div data-reveal><ResponseForm {invitation} {interactive} kind="rsvp" /></div>
 	</section>
 {/if}
 
@@ -148,12 +130,7 @@
 			<h2><i>Ucapan</i> Doa</h2>
 			<img class="wayang" src="/themes/art-sunda/wayang.png" alt="" width="110" height="145" loading="lazy" />
 			<p>Berikan harapan dan doa tulus Anda untuk perjalanan baru kami.</p>
-			<div class="fields">
-				<label>Nama<input type="text" maxlength="80" autocomplete="off" /></label>
-				<label>Ucapan<textarea rows="3" maxlength="2000"></textarea></label>
-				<button type="button" onclick={() => wishNotice = demoNotice}>Coba ucapan</button>
-				<p role="status">{wishNotice}</p>
-			</div>
+			<ResponseForm {invitation} {interactive} kind="wish" />
 			{#each invitation.wishes.approved as wish, index (index)}
 				<blockquote><strong>{wish.displayName}</strong><p>{wish.body}</p></blockquote>
 			{/each}
@@ -189,9 +166,9 @@
 	h2 { font-size: 36px; font-weight: 500; line-height: 1.1; margin-bottom: 25px }
 	h2 i { display: inline-block; font: 40px var(--script); transform: translateY(-15px); margin-right: -28px }
 	img { display: block; object-fit: cover }
-	button, input, textarea, select { font: inherit; box-sizing: border-box }
+	button { font: inherit; box-sizing: border-box }
 	button { background: var(--ink); color: white; min-height: 44px; border: 0; cursor: pointer }
-	:is(button, input, textarea, select):focus-visible { outline: 3px double #fff; box-shadow: 0 0 0 4px #211c15 }
+	button:focus-visible { outline: 3px double #fff; box-shadow: 0 0 0 4px #211c15 }
 	.gallery { background: white; padding: 55px 15px 30px }
 	.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px }
 	.grid button { width: 100%; padding: 0; overflow: hidden; aspect-ratio: 2/3 }
@@ -243,9 +220,9 @@
 	.rsvp::before, .wishes::before { position: absolute; inset: 0; content: ''; background: #1c131077; z-index: -1 }
 	.rsvp { padding: 25px 11% 50px }
 	.rsvp h2 { font-size: 32px; font-weight: 700 }
-	.fields { display: grid; gap: 12px; text-align: left; margin-top: 30px }
-	.fields button { border: 2px solid white; font-size: 16px }
-	input, select, textarea { display: block; width: 100%; padding: 10px; margin-top: 5px; color: #261e1b; border: 1px solid #726c67; background: white; font-size: 16px }
+
+
+
 	.wishes { padding: 30px 15px }
 	.glass { padding: 32px 20px 20px; background: #37261840; backdrop-filter: blur(4px); border: 1px solid #ffffff66; border-radius: 16px }
 	.glass .wayang { filter: brightness(1.8) saturate(.45) }

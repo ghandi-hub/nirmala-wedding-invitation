@@ -41,7 +41,11 @@ export const invitationSchema = z.strictObject({
 		z.strictObject({ provider: text(80), accountName: text(160), accountNumber: text(80) })
 	),
 	guestDisplayName: guestNameSchema,
-	rsvp: z.strictObject({ enabled: z.boolean(), maxAttendees: z.int().positive().optional() }),
+	rsvp: z.strictObject({
+		enabled: z.boolean(),
+		maxAttendees: z.int().positive().optional(),
+		formBinding: z.string().length(43).optional()
+	}),
 	wishes: z.strictObject({
 		enabled: z.boolean(),
 		approved: z.array(z.strictObject({ displayName: guestNameSchema, body: text(2000) }))

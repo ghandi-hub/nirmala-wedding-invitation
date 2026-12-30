@@ -11,7 +11,7 @@
   import Details from './Details.svelte';
   import Lower from './Lower.svelte';
 
-  let { invitation, settings }: ThemeProps<ArtSundaSettings> = $props();
+  let { invitation, settings, mode }: ThemeProps<ArtSundaSettings> = $props();
   let ready = $state(false);
   let motion = $state(false);
   let film = $state<HTMLVideoElement>();
@@ -113,7 +113,7 @@
     <div {@attach reveal}>
       <Details {invitation} />
       {#if invitation.gallery.length >= 3}<Showcase photos={invitation.gallery} />{/if}
-      <Lower {invitation} />
+      <Lower {invitation} interactive={mode === "public"} />
     </div>
   {/if}
 </main>
