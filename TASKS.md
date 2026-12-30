@@ -44,3 +44,4 @@ Setiap fase implementasi wajib menjalankan seluruh perintah mutu di README. Lapo
 - [x] Fixture admin `admin-a@example.invalid` dan kata sandi lokal `demo-password-123`. Kredensial ini hanya untuk database contoh dan tidak boleh dipakai di produksi.
 - [x] Check, lint, 35 tes Vitest, 15 tes browser dan build adapter-node lulus. Build masih mencetak peringatan deprecated dari kode root SvelteKit yang dihasilkan, bukan dari file sumber proyek.
 - [ ] Unggah media, manajemen tamu, moderasi ucapan, pilihan tema di UI, pratinjau terautorisasi dan publish/unpublish terperinci diteruskan pada pekerjaan dashboard berikutnya.
+- [x] Adapter object storage MinIO S3-compatible tersedia di `src/lib/server/storage/minio.ts`. Konfigurasi memakai `MINIO_ENDPOINT`, `MINIO_PORT`, `MINIO_USE_SSL`, `MINIO_ACCESS_KEY`, `MINIO_SECRET_KEY`, `MINIO_BUCKET` dan `MINIO_PUBLIC_URL` dari environment server.
