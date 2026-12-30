@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import { statSync } from 'node:fs';
+import { hashPassword } from '../src/lib/server/auth/password';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import {
 	giftAccounts,
@@ -46,10 +47,11 @@ export async function seed(db: NodePgDatabase) {
 		}
 
 		// Deliberately unusable password hashes. These accounts cannot sign in.
+		const fixturePassword = await hashPassword('demo-password-123');
 		await tx.insert(users).values([
-			{ id: fixture.admin, emailNormalized: 'admin-a@example.invalid', passwordHash: '!' },
-			{ id: fixture.otherAdmin, emailNormalized: 'admin-b@example.invalid', passwordHash: '!' }
-		]).onConflictDoNothing({ target: users.id });
+			{ id: fixture.admin, emailNormalized: 'admin-a@example.invalid', passwordHash: fixturePassword },
+			{ id: fixture.otherAdmin, emailNormalized: 'admin-b@example.invalid', passwordHash: fixturePassword }
+		]).onConflictDoUpdate({ target: users.id, set: { passwordHash: fixturePassword } });
 		await tx.insert(workspaces).values([
 			{ id: fixture.workspace, name: 'Studio Contoh A' },
 			{ id: fixture.otherWorkspace, name: 'Studio Contoh B' }

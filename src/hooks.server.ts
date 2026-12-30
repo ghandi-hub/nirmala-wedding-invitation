@@ -1,11 +1,23 @@
 import type { Handle, HandleServerError } from '@sveltejs/kit';
+import { getDatabase } from '$lib/server/db/client';
+import { getSessionUser, sessionCookie } from '$lib/server/auth/session';
+import { memberships } from '$lib/server/db/schema';
+import { eq } from 'drizzle-orm';
 
 export const handle: Handle = async ({event, resolve}) => {
+  event.locals.user = await getSessionUser(getDatabase(), event.cookies.get(sessionCookie));
+  event.locals.userId = event.locals.user?.id;
+  if (event.locals.user) {
+    const [membership] = await getDatabase().select({ workspaceId: memberships.workspaceId })
+      .from(memberships).where(eq(memberships.userId, event.locals.user.id)).limit(1);
+    event.locals.workspaceId = membership?.workspaceId;
+  }
   const response = await resolve(event);
-  if (!event.url.pathname.startsWith('/invitation/')) return response;
-  response.headers.set('cache-control', 'private, no-store');
-  response.headers.set('referrer-policy', 'no-referrer');
-  response.headers.set('x-robots-tag', 'noindex');
+  if (event.url.pathname.startsWith('/invitation/') || event.url.pathname.startsWith('/dashboard')) {
+    response.headers.set('cache-control', 'private, no-store');
+    response.headers.set('referrer-policy', 'no-referrer');
+    if (event.url.pathname.startsWith('/invitation/')) response.headers.set('x-robots-tag', 'noindex');
+  }
   return response;
 };
 

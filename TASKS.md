@@ -36,3 +36,11 @@ Setiap fase implementasi wajib menjalankan seluruh perintah mutu di README. Lapo
 - [x] Load publik terisolasi, tautan privat, SSR dan metadata, 404 draft dan arsip, respons RSVP transaksional, ucapan menunggu moderasi, kontrol laju dan pergantian tema di layanan server. Skema awal mencukupi tanpa migrasi tambahan.
 - [x] Install frozen, check tanpa peringatan, lint, 35 tes Vitest, 14 Playwright dan build Node lulus. Uji build di loopback membuktikan halaman publik HTTP 200 tanpa cache bersama dan formulir pribadi dengan batas dua orang. Cara menjalankan di README.
 - [ ] Phase 4 mencakup login, pengelolaan undangan, kontrol pemilihan tema, unggahan privat, pembuatan tautan tamu, rekap, moderasi, pratinjau dan publikasi. Baru satu tema diizinkan. Tema kedua hanya dipakai sebagai pengganti di tes isolasi.
+
+## Bukti Phase 4 · dashboard dasar
+
+- [x] Login scrypt, sesi HttpOnly berumur delapan jam, logout dan proteksi route dashboard.
+- [x] Ringkasan workspace, daftar undangan, editor judul/pasangan/penutup/RSVP/ucapan dengan optimistic revision.
+- [x] Fixture admin `admin-a@example.invalid` dan kata sandi lokal `demo-password-123`. Kredensial ini hanya untuk database contoh dan tidak boleh dipakai di produksi.
+- [x] Check, lint, 35 tes Vitest, 15 tes browser dan build adapter-node lulus. Build masih mencetak peringatan deprecated dari kode root SvelteKit yang dihasilkan, bukan dari file sumber proyek.
+- [ ] Unggah media, manajemen tamu, moderasi ucapan, pilihan tema di UI, pratinjau terautorisasi dan publish/unpublish terperinci diteruskan pada pekerjaan dashboard berikutnya.

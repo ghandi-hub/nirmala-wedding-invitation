@@ -46,6 +46,10 @@ node --env-file=.env build
 
 Buka `%USERPROFILE%\.wedding-local\rsvp.html` di browser, lalu ikuti tautannya. Berkas ini bersifat pribadi dan hanya untuk pengembangan. Setiap pemanggilan `pnpm db:guest` mengganti token tamu fiktif dan membatalkan tautan sebelumnya. Jangan membagikan berkas atau menyertakannya di Git. Untuk mencoba akses anonim kembali, gunakan jendela privat baru. Tes otomatis memakai wedding_test dan membuat tamu sementara sendiri.
 
+## Dashboard lokal
+
+Jalankan `pnpm db:seed`, kemudian buka `/login`. Akun fixture `admin-a@example.invalid` memakai kata sandi `demo-password-123`. Akun ini hanya data fiktif lokal. Dashboard saat ini mencakup ringkasan workspace, daftar undangan, editor data dasar dan logout. Media, tamu, moderasi dan publish/unpublish menjadi pekerjaan dashboard lanjutan.
+
 ## Penambahan tema
 
 Catat izin dalam [inventaris](docs/themes/inventory.md). Ikuti contoh [visual](docs/themes/art-sunda/reference.md), [gerak](docs/themes/art-sunda/animation-spec.md), [aset](docs/themes/art-sunda/assets.md) dan [QA](docs/themes/art-sunda/qa.md). Daftarkan manifest berversi, skema pengaturan, aset lokal yang diizinkan dan renderer lazy. Uji data kosong, pergantian tema dan isolasi gaya. Aktifkan sesudah persetujuan pemilik.

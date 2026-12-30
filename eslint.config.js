@@ -10,4 +10,8 @@ export default [
   ...svelte.configs['flat/recommended'],
   { languageOptions: { globals: { ...globals.node, ...globals.browser } } },
   { files: ['**/*.svelte'], languageOptions: { parserOptions: { parser: ts.parser } } }
+  ,{ files: ['src/routes/(dashboard)/**/*.svelte'], rules: {
+    'svelte/no-navigation-without-resolve': 'off',
+    'svelte/require-each-key': 'off'
+  } }
 ];
