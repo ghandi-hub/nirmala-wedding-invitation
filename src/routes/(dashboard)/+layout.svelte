@@ -89,7 +89,7 @@
   .sidebar nav a.active { background: #6B5546; color: #fff; font-weight: 600; }
   .sidebar nav a .marker { width: 3px; height: 18px; border-radius: 2px; background: transparent; flex-shrink: 0; }
   .sidebar nav a.active .marker { background: var(--color-gold); }
-  .account { margin-top: auto; display: grid; gap: var(--space-8); font-size: 0.8125rem; overflow-wrap: anywhere; padding-inline: var(--space-8); }
+  .account { margin-top: auto; display: grid; gap: var(--space-8); font-size: 0.8125rem; overflow-wrap: anywhere; padding-inline: var(--space-8); padding-top: var(--space-16); border-top: 1px solid rgba(255, 255, 255, 0.14); }
   .account-email { color: #D8C7B4; }
   .account button, .mobile-nav button {
     border: 1px solid rgba(255, 255, 255, 0.5); background: transparent; color: #fff;

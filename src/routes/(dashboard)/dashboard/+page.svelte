@@ -73,15 +73,15 @@
 
 <style>
   .dashboard-home { display: grid; gap: var(--space-24); }
-  .page-header { display: flex; justify-content: space-between; align-items: end; gap: var(--space-24); flex-wrap: wrap; }
+  .page-header { display: flex; justify-content: space-between; align-items: center; gap: var(--space-24); flex-wrap: wrap; }
   .eyebrow { letter-spacing: 0.14em; font-size: 0.75rem; color: var(--color-accent); font-weight: 600; text-transform: uppercase; margin: 0; }
   h1 { font: italic 600 clamp(1.75rem, 4vw, 2.75rem)/1.15 var(--font-heading); margin: var(--space-8) 0; }
   .lead { color: var(--color-muted); margin: 0; max-width: 48ch; }
   h2 { font: 600 1.25rem var(--font-heading); margin: 0; }
 
   .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-16); }
-  .stats article { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-24); }
-  .stats strong { display: block; font: 600 2rem var(--font-heading); }
+  .stats article { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-16) var(--space-24); }
+  .stats strong { display: block; font: 600 1.75rem/1.2 var(--font-heading); margin-bottom: var(--space-4); }
   .stats span { font-size: 0.875rem; color: var(--color-muted); }
 
   .panel { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-24); }

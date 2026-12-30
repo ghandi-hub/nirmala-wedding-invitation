@@ -57,6 +57,21 @@
 - [x] `pnpm check` ✓, `pnpm lint` ✓, `pnpm test` 47/47 ✓, `pnpm test:e2e` 33/33 ✓, `pnpm build` ✓.
 - [ ] Docker image belum dibangun (Docker CLI tidak tersedia di mesin audit).
 
+## Phase 5 — UI/UX Rework (selesai) — ✅
+- [x] Design tokens (`src/lib/styles/tokens.css`): warna, tipografi, spacing scale 4–64px, radius, shadow, focus ring; `.ui-shell`/`.ui-container` scoped tanpa global html/body agar Art Sunda tidak terpengaruh.
+- [x] Komponen reusable UI: Button, Badge, Card, Alert, Dialog, EmptyState, PageHeader di `src/lib/components/ui/`.
+- [x] Home/catalog `/`: header sticky, hero satu pesan, value strip, katalog tema dengan filter kategori, tiga langkah cara kerja, CTA penutup, footer ringkas.
+- [x] Dashboard shell: sidebar desktop dengan indikator aktif (marker gold + aria-current), top bar mobile dengan drawer toggle.
+- [x] `/dashboard`: greeting, KPI, undangan terbaru, empty state dengan CTA.
+- [x] `/dashboard/invitations`: header+CTA sejajar, toolbar search + filter status, tabel desktop → list mobile.
+- [x] Editor `/dashboard/invitations/[id]`: section card Dasar/Publikasi/Pasangan/Acara/Cerita/Hadiah/Media/Tema, hierarki tombol primary/secondary/ghost/danger, hint text, konfirmasi publish.
+- [x] `/dashboard/guests`: ringkasan RSVP, form tambah tamu, tabel dengan badge status, konfirmasi inline cabut tautan, moderasi ucapan.
+- [x] `tests/e2e/ui-rework.spec.ts`: overflow horizontal 390x844 & 1440x900 pada 5 halaman prioritas, tanpa console error, keyboard focus, navigasi aktif + drawer mobile, filter/empty state, konfirmasi revoke.
+- [x] E2E guests.spec.ts disesuaikan alur konfirmasi revoke inline.
+- [x] `pnpm check` ✓ (0 error), `pnpm lint` ✓, `pnpm test` 47/47 ✓, `pnpm test:e2e` 47/47 ✓, `pnpm build` ✓.
+- [x] Overflow horizontal dijamin 0 pada semua viewport prioritas setelah `box-sizing: border-box` Button dan `min-width: 0` card.
+- Known deviations: satu kartu katalog di 1440px menyisakan ruang kosong kanan (diterima, katalog baru bertambah); visual Art Sunda publik tidak diubah.
+
 ## Belum / Pending
 - [x] Batch 3 dan Batch 4 selesai.
 - [ ] Sign-off owner untuk Art Sunda sebelum Phase 6.
