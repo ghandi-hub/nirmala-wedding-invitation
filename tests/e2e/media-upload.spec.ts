@@ -29,7 +29,7 @@ test('dashboard uploads a validated image to MinIO', async ({ page }) => {
   await expect(page).toHaveURL(/\/dashboard$/);
   await page.goto(`/dashboard/invitations/${invitationId}`);
   await page.locator('input[type=file]').setInputFiles(path.resolve('static/themes/art-sunda/photo-1.jpg'));
-    await page.locator('input[name=position]').fill(String(100 + (Date.now() % 800)));
+  await page.locator('form[action*="?/upload"] input[name=position]').fill(String(100 + (Date.now() % 800)));
   const upload = page.waitForResponse(response => response.url().includes('dashboard/invitations') && response.request().method() === 'POST');
   await page.getByRole('button', { name: 'Unggah media' }).click();
   const result = await upload;

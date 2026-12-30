@@ -1,24 +1,71 @@
 import { fail } from '@sveltejs/kit';
-import { and, eq, isNull } from 'drizzle-orm';
-import { createGuest } from '$lib/server/services/guests';
+import { and, desc, eq, isNull } from 'drizzle-orm';
+import { createGuest, regenerateGuest, revokeGuest } from '$lib/server/services/guests';
 import { getDatabase } from '$lib/server/db/client';
 import { guests, invitations, memberships } from '$lib/server/db/schema';
 import type { Actions, PageServerLoad } from './$types';
 
+function single(value: FormDataEntryValue | null, ...fallbacks: Array<string | null>) {
+	const text = value === null ? '' : String(value).trim();
+	if (text) return text;
+	for (const fallback of fallbacks) {
+		const candidate = fallback?.trim() ?? '';
+		if (candidate) return candidate;
+	}
+	return '';
+}
+
 export const load: PageServerLoad = async ({ locals, url }) => {
-  const userId = locals.user!.id;
-  const db = getDatabase();
-  const owned = await db.select({ id: invitations.id, title: invitations.title, slug: invitations.slug }).from(invitations).innerJoin(memberships, eq(memberships.workspaceId, invitations.workspaceId)).where(and(eq(memberships.userId, userId), isNull(invitations.deletedAt)));
-  const invitationId = url.searchParams.get('invitation') ?? owned[0]?.id;
-  const rows = invitationId ? await db.select({ id: guests.id, displayName: guests.displayName, maxAttendees: guests.maxAttendees, revokedAt: guests.revokedAt }).from(guests).where(eq(guests.invitationId, invitationId)) : [];
-  return { invitations: owned, selectedId: invitationId, guests: rows };
+	const userId = locals.user!.id;
+	const db = getDatabase();
+	const owned = await db.select({ id: invitations.id, title: invitations.title, slug: invitations.slug })
+		.from(invitations)
+		.innerJoin(memberships, eq(memberships.workspaceId, invitations.workspaceId))
+		.where(and(eq(memberships.userId, userId), isNull(invitations.deletedAt)));
+	// An invitation id from the URL only selects within the caller's own workspace.
+	const requested = url.searchParams.get('invitation');
+	const selected = owned.find((item) => item.id === requested) ?? owned[0];
+	const rows = selected
+		? await db.select({
+			id: guests.id, displayName: guests.displayName,
+			maxAttendees: guests.maxAttendees, revokedAt: guests.revokedAt
+		}).from(guests).where(eq(guests.invitationId, selected.id)).orderBy(desc(guests.id))
+		: [];
+	return { invitations: owned, selectedId: selected?.id, guests: rows };
 };
 
+function personalLink(url: URL, slug: string, token: string) {
+	return `${url.origin}/invitation/${encodeURIComponent(slug)}?guest=${encodeURIComponent(token)}`;
+}
+
 export const actions: Actions = {
-  create: async ({ request, locals, url }) => {
-    const form = await request.formData();
-    const result = await createGuest(getDatabase(), locals.user!.id, String(form.get('invitationId') ?? url.searchParams.get('invitation') ?? ''), String(form.get('displayName') ?? ''), Number(form.get('maxAttendees') ?? 1));
-    if (!result.ok) return fail(result.status, { message: result.message });
-    return { message: `Tamu dibuat. Link personal: /invitation/ (token: ${result.token})` };
-  }
+	create: async ({ request, locals, url }) => {
+		const form = await request.formData();
+		const result = await createGuest(getDatabase(), locals.user!.id,
+			single(form.get('invitationId'), url.searchParams.get('invitation')),
+			form.get('displayName'), form.get('maxAttendees') ?? 1);
+		if (!result.ok) return fail(result.status, { message: result.message });
+		return {
+			message: 'Tamu dibuat. Simpan tautan personal berikut sekarang, tautan ini hanya ditampilkan sekali.',
+			personalLink: personalLink(url, result.slug, result.token)
+		};
+	},
+	revoke: async ({ request, locals }) => {
+		const form = await request.formData();
+		const result = await revokeGuest(getDatabase(), locals.user!.id, single(form.get('guestId')));
+		if (!result.ok) return fail(result.status, { message: result.message });
+		return { message: 'Tautan tamu dicabut. Tamu tidak lagi dapat membuka RSVP dengan tautan lama.' };
+	},
+	regenerate: async ({ request, locals, url }) => {
+		const form = await request.formData();
+		if (single(form.get('confirmRegenerate')) !== 'yes') {
+			return fail(400, { message: 'Konfirmasi pembuatan tautan baru diperlukan. Tautan lama akan berhenti berfungsi.' });
+		}
+		const result = await regenerateGuest(getDatabase(), locals.user!.id, single(form.get('guestId')));
+		if (!result.ok) return fail(result.status, { message: result.message });
+		return {
+			message: 'Tautan baru dibuat. Tautan lama tidak lagi berlaku. Simpan tautan berikut sekarang.',
+			personalLink: personalLink(url, result.slug, result.token)
+		};
+	}
 };
