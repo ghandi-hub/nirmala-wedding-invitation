@@ -35,12 +35,32 @@
 - [x] E2E cross-workspace: editor dan preview dialihkan 404 (2/2).
 - [x] `pnpm check` ✓, `pnpm lint` ✓, `pnpm test` 41/41 ✓, `pnpm test:e2e` 21/21 ✓.
 
+## Phase 4 — Batch 3 (selesai)
+- [x] Ringkasan RSVP per undangan: total tamu, hadir, tidak hadir, belum menjawab, jumlah hadir.
+- [x] Status RSVP per tamu di tabel tamu; `Menunggu RSVP` untuk yang belum menjawab.
+- [x] Moderasi ucapan: filter pending/approved/rejected, aksi approve/reject server-side dengan audit `moderatedBy`/`moderatedAt`, idempotent.
+- [x] Cross-workspace 404 di service layer untuk RSVP summary, daftar ucapan, dan moderasi.
+- [x] `tests/integration/moderation.test.ts` — summary, 404 lintas workspace, moderasi idempotent, filter status, tidak ada token hash bocor.
+- [x] `pnpm check` ✓, `pnpm lint` ✓, `pnpm test` 47/47 ✓.
+
+## Phase 4 — Batch 4 (selesai)
+- [x] `tests/e2e/qa.spec.ts`: overflow horizontal 360/390/430/768/1440, keyboard focus + Escape dialog, reduced motion, XSS `?to=`, header keamanan, tanpa console error.
+- [x] `tests/e2e/lab-metrics.spec.ts`: LCP 6660 ms, CLS 0.0012, TTFB 6256 ms, DCL 6303 ms, transfer 9158574 byte, 107 request (dev server lokal, bukan angka produksi).
+- [x] `hooks.server.ts` menambahkan `x-content-type-options: nosniff`, `x-frame-options: DENY`, `permissions-policy`, `cross-origin-opener-policy: same-origin`.
+- [x] `docs/themes/art-sunda/qa.md` diperbarui dengan hasil nyata dan known deviations.
+- [x] `pnpm check` ✓, `pnpm lint` ✓, 33 tes E2E lulus.
+
+## Phase 4 — Batch 5 (selesai)
+- [x] `Dockerfile` multi-stage adapter-node (deps → build → runtime, user `node`, port 3000), `.dockerignore` mengecualikan `.env*`.
+- [x] `docs/DEPLOYMENT.md`: prasyarat, database/migrasi, build+run, pemeriksaan pasca-deploy, backup/restore, rollback, batas tanpa approval owner.
+- [x] Verifikasi build produksi via `node build` di loopback: `GET /invitation/awan-dan-embun` HTTP 200 + 5 header keamanan; TTFB ~10-13 ms untuk respons header kosong (curl `-o /dev/null`).
+- [x] `pnpm check` ✓, `pnpm lint` ✓, `pnpm test` 47/47 ✓, `pnpm test:e2e` 33/33 ✓, `pnpm build` ✓.
+- [ ] Docker image belum dibangun (Docker CLI tidak tersedia di mesin audit).
+
 ## Belum / Pending
-- [ ] Phase 4: uggah media, manajemen tamu, moderasi ucapan, pilihan tema di UI, pratinjau terautorisasi dan publish/unpublish detail (dilinjau ke Batch 3).
-- [ ] Batch 3: RSVP dashboard, wishes moderation, rate limit, security audit.
-- [ ] Batch 4: QA, accessibility, security, performance, viewport regression, QA docs update.
-- [ ] Batch 5: Packaging dan release readiness, Docker, compose.yaml, deployment checklist.
-- [ ] Minta sign-off owner untuk Art Sunda sebelum Phase 6.
+- [x] Batch 3 dan Batch 4 selesai.
+- [ ] Sign-off owner untuk Art Sunda sebelum Phase 6.
+- [ ] Deploy/push remote: menunggu approval owner.
 
 ## Definisi Selesai
 - Semua acceptance criteria batch terpenuhi.

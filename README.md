@@ -48,7 +48,11 @@ Buka `%USERPROFILE%\.wedding-local\rsvp.html` di browser, lalu ikuti tautannya. 
 
 ## Dashboard lokal
 
-Jalankan `pnpm db:seed`, kemudian buka `/login`. Akun fixture `admin-a@example.invalid` memakai kata sandi `demo-password-123`. Akun ini hanya data fiktif lokal. Dashboard saat ini mencakup ringkasan workspace, daftar undangan, editor data dasar dan logout. Media, tamu, moderasi dan publish/unpublish menjadi pekerjaan dashboard lanjutan.
+Jalankan `pnpm db:seed`, kemudian buka `/login`. Akun fixture `admin-a@example.invalid` memakai kata sandi `demo-password-123`. Akun ini hanya data fiktif lokal. Dashboard mencakup ringkasan workspace, daftar undangan, editor undangan (pasangan, acara, cerita, rekening, media, tema, publish/unpublish, pratinjau), daftar tamu dengan tautan personal sekali-tampil (cabut/buat ulang), ringkasan RSVP, dan moderasi ucapan.
+
+## Deployment
+
+Lihat [checklist deployment](docs/DEPLOYMENT.md) untuk Dockerfile, migrasi, backup/restore dan rollback. Jangan deploy atau push tanpa approval owner.
 
 ## Penambahan tema
 
