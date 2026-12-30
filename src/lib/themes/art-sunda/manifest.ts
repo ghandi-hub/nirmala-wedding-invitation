@@ -7,7 +7,7 @@ const settingsSchema = z.strictObject({
 });
 export type ArtSundaSettings = z.output<typeof settingsSchema>;
 
-// These paths describe planned assets. No production rendering until assets and UI are ready.
+// Production visibility also requires a selectable database version.
 export const artSunda: ThemeManifest<ArtSundaSettings> = Object.freeze({
 	...themeMetadataSchema.parse({
 		id: 'art-sunda',
@@ -15,19 +15,21 @@ export const artSunda: ThemeManifest<ArtSundaSettings> = Object.freeze({
 		displayName: 'Art Sunda',
 		category: 'Art Adat',
 		version: '1.0.0',
-		previewAsset: null,
+		previewAsset: '/themes/art-sunda/cover.webp',
 		features: ['audio', 'countdown', 'gallery', 'stories', 'gifts', 'rsvp', 'wishes'],
 		motion: 'full',
 		assets: [
-			{ role: 'cover', path: '/themes/art-sunda/images/cover.jpg', required: true },
+            { role: 'land', path: '/themes/art-sunda/land.webp', required: true },
+            { role: 'crest', path: '/themes/art-sunda/wayang.png', required: false },
+			{ role: 'cover', path: '/themes/art-sunda/cover.webp', required: true },
 			{
 				role: 'flowers',
-				path: '/themes/art-sunda/ornaments/bunga-minang.png',
+				path: '/themes/art-sunda/flowers.webp',
 				required: false
 			}
 		]
 	}),
 	defaults: Object.freeze(settingsSchema.parse({ accentColor: '#564438', ornaments: true })),
 	settingsSchema,
-	loadRenderer: null
+	loadRenderer: () => import('./Theme.svelte')
 });

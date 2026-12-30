@@ -7,7 +7,7 @@ export const slugSchema = z.string().max(80).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
 const text = (limit: number) => z.string().trim().min(1).max(limit);
 const mediaPath = z.string().regex(/^\/media\/[a-z0-9-]{1,80}$/);
 const photo = z.strictObject({
-	src: mediaPath,
+	src: z.union([mediaPath, z.string().regex(/^\/themes\/[a-z0-9-]+\/photo-[1-9][0-9]?\.jpg$/)]),
 	alt: text(240),
 	width: z.int().positive(),
 	height: z.int().positive()

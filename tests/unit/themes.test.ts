@@ -3,7 +3,7 @@ import { themeMetadataSchema, unsupportedFeatures } from '../../src/lib/themes/c
 import { listThemes, resolveTheme } from '../../src/lib/themes/registry';
 
 describe('owner-approved theme registry', () => {
-	it('exposes plain metadata while the renderer is unavailable', () => {
+	it('exposes plain metadata without loading the renderer', () => {
 		const themes = listThemes();
 		expect(themes).toEqual([
 			{
@@ -11,8 +11,8 @@ describe('owner-approved theme registry', () => {
 				displayName: 'Art Sunda',
 				category: 'Art Adat',
 				version: '1.0.0',
-				previewAsset: null,
-				available: false
+				previewAsset: '/themes/art-sunda/cover.webp',
+				available: true
 			}
 		]);
 		expect(JSON.parse(JSON.stringify(themes))).toEqual(themes);

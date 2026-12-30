@@ -6,7 +6,7 @@ Audit baca-saja pada 30 Desember 2026 terhadap [Galeri Undangan Official](https:
 
 | Nama dan ID | Kategori | Demo acuan | Aset | Audit | Implementasi | Persetujuan |
 | --- | --- | --- | --- | --- | --- | --- |
-| Art Sunda · `art-sunda` | Art Adat, kartu 37 | [Lihat pertama](https://web.galeriundanganofficial.com/art-sunda/?to=Yogi+dan+Siska#) | Visual dan gerak diizinkan pemilik. Paket sumber belum ada di folder proyek saat audit awal. Audio terpisah. | Kartu dan target cocok. Rincian di [referensi](art-sunda/reference.md), [gerak](art-sunda/animation-spec.md), [aset](art-sunda/assets.md) dan [QA](art-sunda/qa.md). | Manifest 1.0.0 terdaftar, renderer belum dibuat | Phase 1 disetujui. Penerimaan visual belum dilakukan. |
+| Art Sunda · `art-sunda` | Art Adat, kartu 37 | [Lihat pertama](https://web.galeriundanganofficial.com/art-sunda/?to=Yogi+dan+Siska#) | Visual dan gerak diizinkan pemilik. Paket sumber belum ada di folder proyek saat audit awal. Audio terpisah. | Kartu dan target cocok. Rincian di [referensi](art-sunda/reference.md), [gerak](art-sunda/animation-spec.md), [aset](art-sunda/assets.md) dan [QA](art-sunda/qa.md). | Renderer 1.0.0 tersedia dalam demo lokal | Phase 2 dijalankan. Penerimaan visual belum dilakukan. |
 
 Kartu Art Sunda menampilkan pratinjau, bonus templat IG, angka 350 K dan Rp149.000. Tautan pertama menuju demo yang ditentukan pemilik. Tautan kedua berlabel sama menuju `/art-sunda-2026/` dalam bagian RSVPKIT. Kartu sebelumnya, Sunda Maroon, mengarah ke `/art-sunda-merah-2/`. Keduanya di luar izin implementasi yang diterima.
 
@@ -30,4 +30,5 @@ Nama dikelompokkan atau dipendekkan untuk pencarian. Semua entri selain Art Sund
 ## Implikasi untuk produk
 
 Gunakan kategori, gambar pratinjau, nama dan tombol demo dengan label yang membedakan varian. Tampilkan hanya kategori yang memiliki tema terdaftar dan disetujui. Gunakan data registri dan aset lokal. Harga, pemesanan WhatsApp, layanan RSVPKIT, fotobooth dan materi Story IG tidak menjadi dependensi MVP. RSVP akan memakai layanan bersama aplikasi sendiri.
+
 

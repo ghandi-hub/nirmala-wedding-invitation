@@ -1,6 +1,6 @@
 # Platform undangan pernikahan
 
-Phase 1 selesai. Halaman / merender status katalog kosong dari PostgreSQL melalui SSR. Art Sunda 1.0.0 terdaftar tanpa renderer atau pratinjau. Belum ada dashboard atau undangan publik. Lihat [PRD](docs/PRD.md), [arsitektur](docs/architecture/overview.md), [database](docs/architecture/db.md) dan [tahapan](TASKS.md).
+Phase 2 menyediakan [demo Art Sunda](http://127.0.0.1:4173/themes/art-sunda?to=Rani+dan+Dimas) pada build lokal port 4173. Untuk pnpm dev gunakan /themes/art-sunda pada port yang dicetak terminal. Demo memakai fixture fiktif tanpa mutasi. Tema belum diaktifkan di database. Belum ada dashboard atau undangan publik. Lihat [PRD](docs/PRD.md), [arsitektur](docs/architecture/overview.md), [database](docs/architecture/db.md) dan [tahapan](TASKS.md).
 
 ## Prasyarat
 
@@ -32,4 +32,5 @@ Buka URL lokal dari terminal. Hentikan Vite dengan Ctrl+C. Sesudah semua klien d
 ## Penambahan tema
 
 Catat izin dalam [inventaris](docs/themes/inventory.md). Ikuti contoh [visual](docs/themes/art-sunda/reference.md), [gerak](docs/themes/art-sunda/animation-spec.md), [aset](docs/themes/art-sunda/assets.md) dan [QA](docs/themes/art-sunda/qa.md). Daftarkan manifest berversi, skema pengaturan, aset lokal yang diizinkan dan renderer lazy. Uji data kosong, pergantian tema dan isolasi gaya. Aktifkan sesudah persetujuan pemilik.
+
 

@@ -23,3 +23,9 @@ Setiap fase implementasi wajib menjalankan seluruh perintah mutu di README. Lapo
 - Git lokal main. Node 24.24.0, pnpm 10.33.0 dan PostgreSQL 17.12. Migrasi 0000_foundation ditinjau dan diterapkan ke dua database kosong. 19 tabel publik, 27 FK. Seed lokal berhasil. Tidak ada perubahan di produksi.
 - Instalasi frozen, check termasuk skrip, lint, 15 tes unit, 8 integrasi PostgreSQL, 5 tes Playwright Chrome dan build adapter-node lulus. Uji handler build di loopback menghasilkan HTTP 200. Lima ukuran layar menguji katalog kosong, belum menguji tema. Browser belum dipakai untuk mengukur performa.
 - Docker tidak tersedia sehingga Compose belum diuji. Dev server hanya berjalan selama pengujian. Lihat [README](README.md) untuk menjalankan ulang. Tahap berikutnya adalah meninjau materi sumber dan mengimplementasikan Art Sunda dengan fixture.
+
+## Bukti Phase 2 · pratinjau siap ditinjau
+
+- [x] Renderer, fixture, aset dan animasi awal Art Sunda. Rute /themes/art-sunda?to=Rani+dan+Dimas. Tanpa publikasi atau mutasi. Lihat docs/themes/art-sunda/qa.md.
+- [x] Install frozen, check, lint, 23 uji Vitest, 12 uji Chrome dan build adapter-node berhasil.
+- [ ] Audio berizin belum tersedia. Pengujian audio dan persetujuan visual belum selesai. Lanjutkan integrasi publik dan transaksi pada Phase 3 setelah tinjauan.

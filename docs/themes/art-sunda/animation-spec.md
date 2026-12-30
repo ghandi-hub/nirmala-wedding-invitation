@@ -47,3 +47,7 @@ ID hanya untuk menelusuri sumber. Gunakan nama semantik dalam komponen. Tanda �
 | — | fadeInDown | b2f09fb |
 | fadeInUp | fadeInUp | 6406246 |
 | zoomIn | none | 43f80b1b, 678f991a |
+
+## Implementasi demo
+
+CSS keyframes dan IntersectionObserver pada root tema menangani masuk satu kali. Pembuka bergerak -100% selama 1500 ms dengan ease-in-out, elemen dibuang setelah transisi. Judul hero zoom 1250 ms setelah jeda 4 detik. Widget memakai rise atau zoom 1250 ms. Pita dua salinan bergerak 5 detik per foto. Sorotan tiga foto ditempatkan sebelum galeri, rotasi 12 detik dengan selisih fase 4 detik, perspektif 700 px dan sudut 40° merupakan perkiraan. Kontrol jeda tersedia. Gerak minimal menghilangkan animasi dan sorotan tambahan. Belum mereplikasi semua variasi arah, stagger, indikator dan efek Ken Burns yang belum terkonfirmasi.
