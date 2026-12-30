@@ -1,0 +1,53 @@
+{
+  "name": "wedding-invitations",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "packageManager": "pnpm@10.33.0",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json && tsc -p tsconfig.tools.json",
+    "lint": "eslint .",
+    "test": "pnpm db:test && node --env-file-if-exists=.env node_modules/vitest/vitest.mjs run",
+    "test:e2e": "pnpm db:test && playwright test",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx scripts/database.ts migrate",
+    "db:seed": "tsx scripts/database.ts seed",
+    "db:test": "tsx scripts/database.ts test"
+  },
+  "dependencies": {
+    "drizzle-orm": "0.45.4",
+    "pg": "^8",
+    "zod": "^4"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1",
+    "@sveltejs/adapter-node": "5.5.8",
+    "@sveltejs/kit": "2.70.4",
+    "@sveltejs/vite-plugin-svelte": "^7",
+    "@types/node": "^24",
+    "@types/pg": "^8",
+    "drizzle-kit": "^0.31",
+    "eslint": "^10.17.0",
+    "eslint-plugin-svelte": "^3",
+    "globals": "^16",
+    "svelte": "^5",
+    "svelte-check": "^4",
+    "tsx": "^4",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8",
+    "vite": "^8",
+    "vitest": "^4"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  }
+}
