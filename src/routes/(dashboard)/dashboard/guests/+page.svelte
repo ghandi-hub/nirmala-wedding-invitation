@@ -7,7 +7,6 @@
 	let linkInput = $state<HTMLInputElement>();
 	let copied = $state(false);
 	let confirmRevoke = $state<string | null>(null);
-	let confirmRegenerate = $state<string | null>(null);
 
 	async function copyLink(event: MouseEvent) {
 		const button = event.currentTarget as HTMLButtonElement;
@@ -28,11 +27,6 @@
 		button.setAttribute('aria-label', 'Tautan dipilih. Tekan Ctrl+C untuk menyalin.');
 	}
 
-	function statusText(guest: { revokedAt: string | null; attending: boolean | null }) {
-		if (guest.revokedAt) return 'Dicabut';
-		if (guest.attending === null) return 'Menunggu RSVP';
-		return guest.attending ? 'Hadir' : 'Tidak hadir';
-	}
 </script>
 
 <div class="guests-page">

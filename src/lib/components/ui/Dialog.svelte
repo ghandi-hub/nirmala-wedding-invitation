@@ -9,8 +9,8 @@
 </script>
 
 {#if open}
-  <div class="dialog-backdrop" onclick={onclose} role="presentation">
-    <div class="dialog" role="dialog" aria-modal="true" aria-label={title} onclick={(e) => e.stopPropagation()}>
+  <div class="dialog-backdrop" role="presentation" onclick={onclose} onkeydown={(event) => { if (event.key === 'Escape') onclose?.(); }}>
+    <div class="dialog" role="dialog" aria-modal="true" aria-label={title} tabindex="-1" onclick={(e) => e.stopPropagation()} onkeydown={(e) => e.stopPropagation()}>
       <header>
         <h2>{title}</h2>
         {#if onclose}<button class="close" onclick={onclose} aria-label="Tutup dialog">×</button>{/if}
