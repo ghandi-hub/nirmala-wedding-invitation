@@ -1,6 +1,6 @@
 # Rancangan PostgreSQL
 
-Usulan Phase 0 untuk ditinjau sebelum migrasi. PostgreSQL menjadi sumber kebenaran untuk konten, kepemilikan, sesi, dan status publikasi. Berkas disimpan di object storage privat. Kode renderer dan skema pengaturan versi tema tetap di registry aplikasi.
+Fondasi Phase 1 diterapkan dalam [migrasi awal](../../drizzle/0000_foundation.sql). Aturan transaksi editor dan respons berikut menjadi target fase aplikasi. PostgreSQL menjadi sumber kebenaran untuk konten, kepemilikan, sesi, dan status publikasi. Berkas disimpan di object storage privat. Kode renderer dan skema pengaturan versi tema tetap di registry aplikasi.
 
 ## Konvensi
 
@@ -59,3 +59,4 @@ Gunakan indeks B-tree pada FK yang belum tercakup awalan indeks lain, terutama m
 3. **Media.** Daftarkan pending, unggah privat, periksa ukuran, signature dan metadata, lalu tandai ready. Jika gagal, tolak dan rekonsiliasi objek yatim. Transaksi SQL tidak meliputi object storage.
 4. **Migrasi.** Phase 1 mendefinisikan skema Drizzle bertahap sesuai modul aktif. Urutan dependensi ialah identitas dan tema, undangan dan konten, lalu akses pratinjau, media dan interaksi. Hasilkan SQL dengan Drizzle Kit, tinjau perubahan dan indeks, simpan di `drizzle/`, uji pada PostgreSQL kosong dan dari versi sebelumnya. Gunakan satu proses migrasi, koneksi privat, pool terbatas, kueri berparameter. Jangan menulis ulang migrasi terpakai. Perubahan destruktif memerlukan persetujuan dan verifikasi pemulihan cadangan.
 5. **Fixture terisolasi.** Siapkan dua workspace dengan admin berbeda, slug fiktif tetap, undangan draft, terbit dan arsip, acara lintas zona, akun hadiah dummy, serta ucapan dengan tiga status. Uji FK lintas undangan, akses lintas workspace, grant kedaluwarsa, penolakan draft, rollback saat editor gagal dan pergantian tema tanpa kehilangan data. Tolak seed bila target bukan basis data lokal atau pengujian yang diizinkan.
+

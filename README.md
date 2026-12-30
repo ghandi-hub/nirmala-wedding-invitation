@@ -1,18 +1,35 @@
 # Platform undangan pernikahan
 
-Phase 0 · dokumen untuk tinjauan pemilik. Belum tersedia aplikasi yang dapat dijalankan. Mulai dari [PRD](docs/PRD.md), [arsitektur](docs/architecture/overview.md), [PostgreSQL](docs/architecture/db.md) dan [tahapan](TASKS.md).
+Phase 1 selesai. Halaman / merender status katalog kosong dari PostgreSQL melalui SSR. Art Sunda 1.0.0 terdaftar tanpa renderer atau pratinjau. Belum ada dashboard atau undangan publik. Lihat [PRD](docs/PRD.md), [arsitektur](docs/architecture/overview.md), [database](docs/architecture/db.md) dan [tahapan](TASKS.md).
 
-## Lingkungan yang direncanakan
+## Prasyarat
 
-Usulan awal [Node.js 24 LTS](https://nodejs.org/en/about/previous-releases), [pnpm 10](https://pnpm.io/installation), [PostgreSQL 17](https://www.postgresql.org/support/versioning/), Docker Compose dan [adapter-node resmi](https://svelte.dev/docs/kit/adapter-node). Target SvelteKit 2 dan Svelte 5, TypeScript strict. Verifikasi rilis stabil, engines dan peer dependencies bersama Drizzle ORM/Kit, pg, Zod, GSAP, Vitest dan Playwright sebelum instalasi Phase 1. Pin versi aktual dan simpan pnpm-lock.yaml. Tidak ada dependensi aplikasi terpasang pada Phase 0.
+[Node 24 LTS](https://nodejs.org/en/about/previous-releases), pnpm 10.33.0, PostgreSQL 17, Chrome atau Chromium. [SvelteKit dengan adapter-node](https://svelte.dev/docs/kit/adapter-node), Svelte 5, TypeScript strict dan versi paket lainnya terkunci di pnpm-lock.yaml. GSAP dan fitur penyimpanan menyusul ketika digunakan.
 
-## Prosedur setelah scaffold
+## Pratinjau pada komputer audit
 
-1. Salin `.env.example` ke `.env` lokal. Isi DATABASE_URL dan TEST_DATABASE_URL untuk dua database terpisah, ORIGIN dan STORAGE_DRIVER=local. Untuk S3, sediakan endpoint, bucket, region dan kredensial privat hanya di server. Jangan commit rahasia.
-2. Jalankan `pnpm install --frozen-lockfile` dan `docker compose up -d db`. Tinjau SQL hasil Drizzle Kit di drizzle/ sebelum `pnpm db:migrate`. Jalankan `pnpm db:seed` hanya pada database lokal yang diizinkan.
-3. Jalankan `pnpm dev` kemudian buka alamat yang dicetak terminal. Periksa katalog dan demo setelah tersedia. Untuk produksi, hasil build adapter-node dijalankan dengan `node build` di image Docker. Deployment memerlukan izin.
-4. Siapkan browser dengan `pnpm exec playwright install chromium`. Jalankan `pnpm check`, `pnpm lint`, `pnpm test`, `pnpm test:e2e` dan `pnpm build`. Gunakan database uji terisolasi dan fixture deterministik tanpa koneksi ke demo eksternal. Perintah dan skrip ini adalah target Phase 1.
+Node 24.24.0 dan PostgreSQL 17.12 tersedia di luar repo. Buka PowerShell dari direktori proyek. Pengaturan PATH di bawah berlaku untuk terminal ini saja.
 
+```powershell
+$d = "$env:LOCALAPPDATA\wedding-dev"
+$env:Path = "$d\node_modules\node-win-x64\bin;$d\node_modules\@embedded-postgres\windows-x64\native\bin;$env:Path"
+pg_ctl status -D "$d\data"
+if ($LASTEXITCODE -eq 3) {
+  pg_ctl start -D "$d\data" -l "$d\server.log" -o "-p 55439 -h 127.0.0.1"
+}
+pnpm dev --host 127.0.0.1
+```
+
+Buka URL lokal dari terminal. Hentikan Vite dengan Ctrl+C. Sesudah semua klien ditutup, PostgreSQL lokal dapat dihentikan dengan `pg_ctl stop -D "$d\data" -m smart`. Cluster lokal memakai biner PostgreSQL stabil dari distribusi npm @embedded-postgres/windows-x64 17.12.0-beta.19 untuk alat pengembangan saja. Pembungkus tersebut bukan dependensi aplikasi. Jangan menjalankan Compose bersamaan pada port yang sama.
+
+## Instalasi baru
+
+1. Jalankan `pnpm install --frozen-lockfile`. Salin .env.example ke .env bila belum ada. Ganti ketiga placeholder dengan satu nilai heksadesimal acak yang kuat. Jangan commit .env.
+2. Jalankan `docker compose up -d --wait db`. Pada volume baru, init-test.sql membuat wedding_test di samping wedding_dev. Alternatifnya sediakan dua database PostgreSQL lokal kosong dengan nama tersebut dan sesuaikan URL. Skrip dibatasi ke loopback tanpa parameter URL, khusus nonproduksi.
+3. Periksa [SQL awal](drizzle/0000_foundation.sql), jalankan `pnpm db:migrate` lalu `pnpm db:seed`. Fixture dua workspace memakai akun fiktif tanpa login. Untuk perubahan berikutnya gunakan `pnpm db:generate` dan tinjau SQL baru sebelum penerapan. Jangan ubah migrasi yang sudah digunakan.
+4. Jalankan `pnpm dev`. Untuk pengujian, jalankan `pnpm exec playwright install chromium` atau isi PLAYWRIGHT_CHANNEL=chrome untuk Chrome yang tersedia.
+5. Jalankan `pnpm check`, `pnpm lint`, `pnpm test`, `pnpm test:e2e` dan `pnpm build`. Kedua perintah tes menjalankan migrasi wedding_test. Vitest mengisi fixture, Playwright menjalankan dev server terpisah di 127.0.0.1 port 4178. Gunakan `node --env-file=.env build` dengan HOST=127.0.0.1 untuk memeriksa hasil adapter secara lokal. Deployment membutuhkan izin.
 ## Penambahan tema
 
 Catat izin dalam [inventaris](docs/themes/inventory.md). Ikuti contoh [visual](docs/themes/art-sunda/reference.md), [gerak](docs/themes/art-sunda/animation-spec.md), [aset](docs/themes/art-sunda/assets.md) dan [QA](docs/themes/art-sunda/qa.md). Daftarkan manifest berversi, skema pengaturan, aset lokal yang diizinkan dan renderer lazy. Uji data kosong, pergantian tema dan isolasi gaya. Aktifkan sesudah persetujuan pemilik.
+
