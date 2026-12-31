@@ -64,7 +64,7 @@
 
 				<div class="flex flex-wrap items-center gap-2 sm:gap-3">
 					<span
-						class="status badge badge-lg {invitation.status === 'published' ? 'badge-success' : 'badge-ghost'} gap-1"
+						class="status badge badge-md {invitation.status === 'published' ? 'badge-success' : 'badge-warning'} gap-1 px-3 py-3 font-semibold whitespace-nowrap"
 					>
 						{#if invitation.status === 'published'}
 							<svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>
