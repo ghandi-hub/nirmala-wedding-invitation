@@ -144,7 +144,8 @@
   button::after { content:''; position:absolute; inset:-7px 0 }
   .hero:focus { outline:none }
   .hero { position:relative; isolation:isolate; background-image:var(--land); padding-top:max(20px,calc(31.5svh - 115px)); font:700 16px/1.3 'Cormorant Infant',serif; text-transform:uppercase }
-  .hero video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:-1 }
+  /* Opening film is decorative; it must never intercept taps, clicks, or scroll gestures. */
+  .hero video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:-1; pointer-events:none }
   .hero p { line-height:1.3; margin-bottom:10px }
   .hero img { display:block; margin:auto; width:calc(100% - 160px); height:37svh; object-fit:cover; object-position:50% 20%; border:3px solid var(--ink); border-radius:999px 999px 0 0; box-shadow:0 0 14px #36251e69 }
   .hero h1 { font:inherit; font-size:20px; margin:5px auto 0; padding-inline:12px }
