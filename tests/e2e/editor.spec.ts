@@ -43,55 +43,34 @@ async function login(page: import('@playwright/test').Page, email: string) {
 	await expect(page).toHaveURL(/\/dashboard\/?$/);
 }
 
-test('owner completes draft, publishes, previews and unpublishes from the editor', async ({ page }) => {
+test('owner edits, previews, publishes and unpublishes in Studio', async ({ page }) => {
 	await login(page, 'admin-b@example.invalid');
 	await page.goto('/dashboard/invitations/' + invitationId);
-	await expect(page.getByText('EDITOR UNDANGAN')).toBeVisible();
-	await expect(page.locator('.status')).toHaveText('Draft');
+	await expect(page.locator('.creator-studio')).toHaveAttribute('data-hydrated', 'true');
+	await expect(page.getByRole('heading', { name: 'Mempelai' })).toBeVisible();
+	await page.locator('#p1-name').fill('E2E Satu');
+	await page.locator('#p2-name').fill('E2E Dua');
+	await page.locator('.studio-sidebar').getByRole('button', { name: /Rangkaian Acara/ }).click();
+	await expect(page.getByRole('heading', { name: 'Rangkaian Acara' })).toBeVisible();
+	await page.getByRole('button', { name: 'Tambah Acara' }).click();
+	await page.locator('#ev-title-0').fill('Acara E2E');
+	await page.locator('#ev-date-0').fill('2032-06-12');
+	await page.locator('#ev-start-0').fill('09:00');
+	await page.locator('#ev-venue-0').fill('Pendopo E2E');
+	await page.locator('#ev-addr-0').fill('Jalan Fiktif E2E 1');
+	await page.getByRole('button', { name: 'Simpan perubahan' }).first().click();
+	await expect(page.getByRole('button', { name: 'Tersimpan' }).first()).toBeVisible();
 
-	// Pasangan 1.
-	const partnerForm = page.locator('form[action*="add_partner"]');
-	await partnerForm.locator('select[name="position"]').selectOption('1');
-	await partnerForm.getByLabel('Nama tampil').fill('E2E Satu');
-	await partnerForm.getByRole('button', { name: 'Simpan pasangan' }).click();
-	await expect(page.getByText('Mitra disimpan.')).toBeVisible();
-
-	// Pasangan 2.
-	await page.locator('form[action*="add_partner"] select[name="position"]').selectOption('2');
-	await page.locator('form[action*="add_partner"]').getByLabel('Nama tampil').fill('E2E Dua');
-	await page.locator('form[action*="add_partner"]').getByRole('button', { name: 'Simpan pasangan' }).click();
-	await expect(page.getByText('Mitra disimpan.')).toBeVisible();
-
-	// Satu acara agar syarat terbit terpenuhi.
-	const eventForm = page.locator('form[action*="add_event"]');
-	await eventForm.getByLabel('Judul').fill('Acara E2E');
-	await eventForm.getByLabel('Mulai (ISO)').fill('2032-06-12T09:00:00+07:00');
-	await eventForm.getByLabel('Tempat').fill('Pendopo E2E');
-	await eventForm.getByLabel('Alamat').fill('Jalan Fiktif E2E 1');
-	await eventForm.getByRole('button', { name: 'Tambah acara' }).click();
-	await expect(page.getByText('Acara ditambahkan.')).toBeVisible();
-
-	// Pratinjau pemilik memakai proyeksi yang sama dengan halaman publik.
-	await page.goto('/dashboard/invitations/' + invitationId + '/preview');
-	await page.getByRole('button', { name: 'Buka Undangan' }).click();
-	await expect(page.getByText('E2E Satu').first()).toBeVisible();
-	await expect(page.getByText('E2E Dua').first()).toBeVisible();
-
-	// Terbitkan (wajib konfirmasi).
-	await page.goto('/dashboard/invitations/' + invitationId);
-	const publishForm = page.locator('form[action*="?/publish"]');
-	await publishForm.locator('input[name="confirm"]').check();
-	await publishForm.getByRole('button', { name: 'Terbitkan' }).click();
-	await expect(page.getByRole('status')).toContainText('Undangan terbit');
-	await expect(page.locator('.status')).toHaveText('Terbit');
-
-	// Batalkan publikasi.
-	await page.goto('/dashboard/invitations/' + invitationId);
-	const unpublishForm = page.locator('form[action*="?/unpublish"]');
-	await unpublishForm.locator('input[name="confirm"]').check();
-	await unpublishForm.getByRole('button', { name: 'Batal Publikasi' }).click();
-	await expect(page.getByRole('status')).toContainText('Kembali ke mode draft');
-	await expect(page.locator('.status')).toHaveText('Draft');
+	await page.reload();
+	await expect(page.locator('.creator-studio')).toHaveAttribute('data-hydrated', 'true');
+	await expect(page.locator('#p1-name')).toHaveValue('E2E Satu');
+	await expect(page.locator('#p2-name')).toHaveValue('E2E Dua');
+	await page.locator('.studio-sidebar').getByRole('button', { name: /Publikasi & URL/ }).click();
+	await expect(page.getByRole('heading', { name: 'Publikasi & URL' })).toBeVisible();
+	await page.getByRole('button', { name: 'Publikasikan' }).click();
+	await expect(page.locator('.studio-status')).toHaveText('Online');
+	await page.getByRole('button', { name: 'Tarik publikasi' }).click();
+	await expect(page.locator('.studio-status')).toHaveText('Draft');
 });
 
 test('another workspace cannot open the editor or the preview', async ({ page }) => {

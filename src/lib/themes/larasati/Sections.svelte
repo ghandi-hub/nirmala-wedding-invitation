@@ -110,7 +110,7 @@
   {/if}
 
 
-{#if events.length}
+{#if events[0]}
   <section class="events">
     <h2 data-reveal>It’s Wedding Day</h2>
     <p>Kami menanti kehadiran Anda di hari bahagia kami.</p>

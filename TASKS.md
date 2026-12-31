@@ -109,3 +109,10 @@ Peringatan: Jangan melakukan git commit, push, atau deploy tanpa approval pemili
 
 - [x] Aset lokal, renderer, katalog dan migrasi data 0009 untuk tema 1.0.0.
 - [ ] Tinjau [pratinjau dan perbedaan visual](docs/themes/larasati/qa.md) bersama pemilik dan jalankan pengujian penuh sebelum deploy.
+
+## Verifikasi terbaru
+
+- [x] `pnpm install --frozen-lockfile`, `pnpm check`, `pnpm lint`, `pnpm test` (47/47), `pnpm test:e2e` (56/56), dan `pnpm build` lulus.
+- [x] Seed database uji dapat dijalankan ulang setelah unggah media; tes editor dan media menunggu Studio siap sebelum berinteraksi.
+- [ ] Uji masuk Google sampai callback memerlukan akun Google dan kredensial OAuth yang sesuai dengan origin pengujian; alur eksternal ini belum diuji otomatis.
+- [ ] Profiling performa undangan di perangkat seluler: pengukuran lab lokal mencatat transfer sekitar 9,2 MB, belum mewakili kondisi jaringan nyata.

@@ -137,7 +137,7 @@ export async function seed(db: NodePgDatabase) {
 			{ id:id(51), invitationId, assetId:id(32), role:'profile', position:1, partnerId:id(11), altText:'Awan' },
 			{ id:id(52), invitationId, assetId:id(31), role:'profile', position:2, partnerId:id(12), altText:'Embun' },
 			{ id:id(53), invitationId, assetId:id(33), role:'story', position:1, storyId:id(15), altText:'Pertemuan Awan dan Embun' }
-		]).onConflictDoNothing({target:invitationMedia.id});
+		]).onConflictDoNothing();
 		await tx.insert(guests).values({
 			id: fixture.guest, invitationId, displayName: 'Tamu Contoh', maxAttendees: 2,
 			tokenHash: '0'.repeat(64), revokedAt: publishedAt

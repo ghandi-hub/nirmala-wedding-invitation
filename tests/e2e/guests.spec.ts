@@ -75,7 +75,8 @@ test('create guest shows personal link once, revoke and regenerate rotate access
 
 	// Revoke: row flips to Dicabut, old link no longer grants guest access
 	const row = page.locator('.table tbody tr').filter({ hasText: name });
-	await row.getByRole('button', { name: 'Cabut tautan' }).click();
+	await row.getByRole('button', { name: 'Aksi untuk ' + name }).click();
+	await page.locator('#guest-actions-menu').getByRole('button', { name: 'Cabut tautan' }).click();
 	await page.locator('.modal-box').getByRole('button', { name: 'Ya, cabut' }).click();
 	await expect(page.getByText('Tautan tamu dicabut')).toBeVisible();
 	await expect(page.locator('.table tbody tr').filter({ hasText: name }).getByText('Dicabut')).toBeVisible();
@@ -105,7 +106,8 @@ test('create guest shows personal link once, revoke and regenerate rotate access
 	expect(await noConfirm.text()).toContain('Konfirmasi pembuatan tautan baru diperlukan');
 
 	const regenRow = page.locator('.table tbody tr').filter({ hasText: name });
-	await regenRow.getByRole('button', { name: 'Buat tautan baru' }).click();
+	await regenRow.getByRole('button', { name: 'Aksi untuk ' + name }).click();
+	await page.locator('#guest-actions-menu').getByRole('button', { name: 'Buat tautan baru' }).click();
 	const regenDialog = page.locator('.modal-box');
 	await regenDialog.locator('#confirm-regenerate').check();
 	await regenDialog.getByRole('button', { name: 'Buat tautan baru' }).click();

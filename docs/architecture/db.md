@@ -1,5 +1,9 @@
 # Rancangan PostgreSQL
 
+## Akun Google
+
+Migrasi 0010 menambahkan `users.google_subject` unik untuk identitas Google yang terverifikasi. Akun Google boleh memiliki `password_hash` kosong (NULL). Setiap akun wajib punya setidaknya satu metode masuk. Email tetap unik, tanpa penautan otomatis ke akun lokal. Pendaftaran membuat pengguna, workspace, keanggotaan owner dan sesi dalam satu transaksi.
+
 Fondasi Phase 1 diterapkan dalam [migrasi awal](../../drizzle/0000_foundation.sql). Aturan transaksi editor dan respons berikut menjadi target fase aplikasi. PostgreSQL menjadi sumber kebenaran untuk konten, kepemilikan, sesi, dan status publikasi. Berkas disimpan di object storage privat. Kode renderer dan skema pengaturan versi tema tetap di registry aplikasi.
 
 ## Konvensi

@@ -84,6 +84,8 @@ test('ui rework: invitation list filter and search show empty state', async ({ p
 	await expect(page.getByText('Tidak ada undangan yang cocok')).toBeVisible();
 	await page.getByRole('searchbox').fill('');
 	await page.getByRole('button', { name: 'Draft' }).click();
+	await expect(page.getByRole('button', { name: 'Draft' })).toHaveAttribute('aria-pressed', 'true');
+	await page.getByRole('button', { name: 'Semua' }).click();
 	await expect(page.locator('table.table tbody tr').first()).toBeVisible();
 });
 

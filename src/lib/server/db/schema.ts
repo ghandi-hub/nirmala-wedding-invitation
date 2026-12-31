@@ -31,12 +31,14 @@ export const users = pgTable(
 	{
 		id: id(),
 		emailNormalized: text('email_normalized').notNull().unique(),
-		passwordHash: text('password_hash').notNull(),
+		passwordHash: text('password_hash'),
+		googleSubject: text('google_subject').unique(),
 		disabledAt: instant('disabled_at'),
 		createdAt: createdAt()
 	},
 	(t) => [
-		...nonEmpty('users', t.emailNormalized, t.passwordHash),
+		...nonEmpty('users', t.emailNormalized, t.passwordHash, t.googleSubject),
+		check('users_login_method', sql`${t.passwordHash} IS NOT NULL OR ${t.googleSubject} IS NOT NULL`),
 		check('users_normalized_email', sql`${t.emailNormalized} = lower(btrim(${t.emailNormalized}))`)
 	]
 );

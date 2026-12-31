@@ -1,4 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
+import { dev } from '$app/environment';
+import type { Cookies } from '@sveltejs/kit';
 import { and, eq, gt, isNull } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { sessions, users } from '../db/schema';
@@ -6,6 +8,13 @@ import { sessions, users } from '../db/schema';
 const hash = (token: string) => createHash('sha256').update(token).digest('hex');
 export const sessionCookie = 'dashboard_session';
 export const sessionMaxAge = 60 * 60 * 8;
+
+export function setSessionCookie(cookies: Cookies, token: string, url: URL) {
+  cookies.set(sessionCookie, token, {
+    path: '/', httpOnly: true, sameSite: 'lax',
+    secure: !dev || url.protocol === 'https:', maxAge: sessionMaxAge
+  });
+}
 
 export async function createSession(db: NodePgDatabase, userId: string) {
   const token = randomBytes(32).toString('base64url');

@@ -13,6 +13,30 @@ describe('owner-approved theme registry', () => {
 				version: '1.0.0',
 				previewAsset: '/themes/art-sunda/cover.webp',
 				available: true
+			},
+			{
+				slug: 'art-sunda-blue',
+				displayName: 'Art Sunda Blue',
+				category: 'Art Adat',
+				version: '1.0.0',
+				previewAsset: '/themes/art-sunda-blue/cover.webp',
+				available: true
+			},
+			{
+				slug: 'anselma',
+				displayName: 'Sekar Arum',
+				category: 'Romantis',
+				version: '1.0.0',
+				previewAsset: '/themes/anselma/source/bg-cover.png',
+				available: true
+			},
+			{
+				slug: 'larasati',
+				displayName: 'Larasati',
+				category: 'Art Adat',
+				version: '1.0.0',
+				previewAsset: '/themes/larasati/preview.png',
+				available: true
 			}
 		]);
 		expect(JSON.parse(JSON.stringify(themes))).toEqual(themes);

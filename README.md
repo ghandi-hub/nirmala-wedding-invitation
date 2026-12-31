@@ -57,3 +57,9 @@ Lihat [checklist deployment](docs/DEPLOYMENT.md) untuk Dockerfile, migrasi, back
 ## Penambahan tema
 
 Catat izin dalam [inventaris](docs/themes/inventory.md). Ikuti contoh [visual](docs/themes/art-sunda/reference.md), [gerak](docs/themes/art-sunda/animation-spec.md), [aset](docs/themes/art-sunda/assets.md) dan [QA](docs/themes/art-sunda/qa.md). Daftarkan manifest berversi, skema pengaturan, aset lokal yang diizinkan dan renderer lazy. Uji data kosong, pergantian tema dan isolasi gaya. Aktifkan sesudah persetujuan pemilik.
+
+## Masuk dan daftar dengan Google
+
+Buat klien OAuth **Web application** di [Google Auth Platform](https://console.cloud.google.com/auth/clients). Daftarkan `http://localhost:5173/auth/google/callback` sebagai **Authorized redirect URI**. Isi `GOOGLE_CLIENT_ID` dan `GOOGLE_CLIENT_SECRET` di .env server. Pastikan `GOOGLE_REDIRECT_URI` persis sama dengan URI yang didaftarkan dan buka situs melalui host serta port yang sama. Untuk produksi gunakan HTTPS dan atur ORIGIN adapter-node. Jalankan `pnpm db:migrate` untuk database development dan mulai ulang server. Jika aplikasi Google masih berstatus Testing, tambahkan akun penguji di Audience.
+
+Tombol Google tidak aktif selama konfigurasi belum lengkap atau origin berbeda. Login pertama membuat workspace terpisah. Akun email lokal tidak ditautkan otomatis. Hanya identitas Google dan email terverifikasi yang disimpan, tanpa token Google. Konfigurasi login ini membuka pendaftaran bagi pengguna Google yang diizinkan di Audience.

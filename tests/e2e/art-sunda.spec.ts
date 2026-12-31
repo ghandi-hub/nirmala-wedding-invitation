@@ -28,7 +28,7 @@ for (const [width,height] of [[360,800],[390,844],[430,932],[768,1024],[1440,900
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async()=>{}}}));
-    await page.getByText('Salin rekening',{exact:true}).click();
+    await page.getByText('Salin nomor',{exact:true}).click();
     await expect(page.getByText('Nomor rekening disalin.')).toBeVisible();
     await page.getByText('Coba RSVP').click();
     await page.getByText('Coba ucapan').click();
@@ -77,7 +77,8 @@ test('Sentuh, nama panjang, foto gagal dan navigasi', async ({browser,baseURL})=
   const page = await context.newPage();
   await page.route('**/photo-1.jpg', route=>route.abort());
   await page.goto('/');
-  await page.getByRole('link',{name:/Lihat pratinjau/}).tap();
+  await page.getByRole('link',{name:'Jelajahi katalog'}).tap();
+  await page.getByRole('link',{name:'Buka pratinjau Art Sunda',exact:true}).first().tap();
   await expect(page.getByText('Buka Undangan')).toBeEnabled();
   await page.goto('/themes/art-sunda?to='+'A'.repeat(80));
   await expect(page.locator('strong')).toHaveText('A'.repeat(80));

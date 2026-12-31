@@ -11,7 +11,7 @@ for (const [width, height] of [[360,800],[390,844],[430,932],[768,1024],[1440,90
     const html = await response!.text();
     expect(html).toContain('Art Sunda');
     expect(html).not.toMatch(/postgresql:|DATABASE_URL|awan-dan-embun/);
-    await expect(page.getByRole('heading', {name: 'Art Sunda'})).toBeVisible();
+    await expect(page.getByRole('heading', {name: 'Art Sunda', exact: true})).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     expect(errors).toEqual([]);
   });

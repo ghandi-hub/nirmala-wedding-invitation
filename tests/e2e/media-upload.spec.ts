@@ -28,11 +28,10 @@ test('dashboard uploads a validated image to MinIO', async ({ page }) => {
   await page.getByRole('button', { name: 'Masuk' }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
   await page.goto(`/dashboard/invitations/${invitationId}`);
-  await page.locator('input[type=file]').setInputFiles(path.resolve('static/themes/art-sunda/photo-1.jpg'));
-  await page.locator('form[action*="?/upload"] input[name=position]').fill(String(100 + (Date.now() % 800)));
+  await expect(page.locator('.creator-studio')).toHaveAttribute('data-hydrated', 'true');
   const upload = page.waitForResponse(response => response.url().includes('dashboard/invitations') && response.request().method() === 'POST');
-  await page.getByRole('button', { name: 'Unggah media' }).click();
+  await page.locator('input[type=file]').first().setInputFiles(path.resolve('static/themes/art-sunda/photo-1.jpg'));
   const result = await upload;
-  console.log('upload-response', result.status(), await result.text());
-  await expect(page.getByText('Media berhasil diunggah.')).toBeVisible();
+  expect(result.status()).toBe(200);
+  await expect(page.getByText('Foto tersimpan otomatis.')).toBeVisible();
 });

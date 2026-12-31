@@ -17,7 +17,8 @@ export const handle: Handle = async ({event, resolve}) => {
   response.headers.set('x-frame-options', event.url.pathname.startsWith('/preview/') ? 'SAMEORIGIN' : 'DENY');
   response.headers.set('permissions-policy', 'camera=(), microphone=(), geolocation=()');
   response.headers.set('cross-origin-opener-policy', 'same-origin');
-  if (event.url.pathname.startsWith('/invitation/') || event.url.pathname.startsWith('/dashboard')) {
+  if (event.url.pathname.startsWith('/invitation/') || event.url.pathname.startsWith('/dashboard') ||
+    event.url.pathname === '/login' || event.url.pathname.startsWith('/auth/')) {
     response.headers.set('cache-control', 'private, no-store');
     response.headers.set('referrer-policy', 'no-referrer');
     if (event.url.pathname.startsWith('/invitation/')) response.headers.set('x-robots-tag', 'noindex');

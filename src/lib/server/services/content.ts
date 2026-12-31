@@ -138,6 +138,9 @@ export const giftInput = z.strictObject({
 	accountName: text(160),
 	accountNumber: text(500),
 	visible: z.boolean().default(false)
+}).refine((value) => value.type === 'address' || /^[0-9]+$/.test(value.accountNumber), {
+	message: 'Nomor rekening atau dompet digital hanya boleh berisi angka.',
+	path: ['accountNumber']
 });
 
 function parseDate(value: string | undefined): Date | null {

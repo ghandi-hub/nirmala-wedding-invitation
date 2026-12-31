@@ -13,5 +13,5 @@ test('dashboard protects routes and supports fixture login', async ({ page }) =>
   const row = page.locator('.table tbody tr').filter({ hasText: 'Awan dan Embun' });
   await expect(row).toBeVisible();
   await row.getByRole('link', { name: /Kelola/ }).click();
-  await expect(page.getByText('EDITOR UNDANGAN')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Mempelai' })).toBeVisible();
 });

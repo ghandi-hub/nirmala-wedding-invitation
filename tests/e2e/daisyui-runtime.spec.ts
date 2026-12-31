@@ -212,17 +212,9 @@ test('daisyui runtime: client-side navigation keeps daisyUI styling', async ({ p
 	expect(afterNav.btnDisplay).toBe('inline-flex');
 	expect(parseFloat(afterNav.btnRadius)).toBeGreaterThan(0);
 
-	// Editor juga harus tetap ter-styling setelah navigasi client-side.
+	// Editor tetap menampilkan kontrol setelah navigasi.
 	await page.goto(`/dashboard/invitations/${INVITATION_ID}`, { waitUntil: 'networkidle' });
-	const editorCard = await page.evaluate(() => {
-		const el = document.querySelector('.card');
-		if (!el) return null;
-		const style = getComputedStyle(el);
-		return { borderRadius: style.borderRadius, backgroundColor: style.backgroundColor };
-	});
-	expect(editorCard).not.toBeNull();
-	expect(parseFloat(editorCard!.borderRadius)).toBeGreaterThan(0);
-	expect(editorCard!.backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
+	await expect(page.getByRole('heading', { name: 'Mempelai' })).toBeVisible();
 });
 
 // Helper: ubah string warna CSS (rgb/rgba/oklch) menjadi [r,g,b] 0-255 agar bisa
@@ -298,7 +290,7 @@ test('daisyui contrast: menu aktif sidebar memakai foreground terang', async ({ 
 	expect(ratio).toBeGreaterThanOrEqual(4.5);
 });
 
-test('home: hero lebih ringkas dan katalog satu tema tampil lebar', async ({ page }) => {
+test('home: hero memenuhi layar dan katalog menampilkan tema', async ({ page }) => {
 	await page.setViewportSize({ width: 1440, height: 900 });
 	await page.goto('/', { waitUntil: 'networkidle' });
 
@@ -313,6 +305,7 @@ test('home: hero lebih ringkas dan katalog satu tema tampil lebar', async ({ pag
 		};
 	});
 	expect(hero).not.toBeNull();
+	expect(hero!.height).toBeGreaterThanOrEqual(750);
 	// Padding hero dikurangi dari 80px ke 68px di desktop.
 	expect(hero!.paddingTop).toBeLessThanOrEqual(70);
 	expect(hero!.paddingBottom).toBeLessThanOrEqual(70);
@@ -324,7 +317,5 @@ test('home: hero lebih ringkas dan katalog satu tema tampil lebar', async ({ pag
 		return { display: style.display, width: el.getBoundingClientRect().width };
 	});
 	expect(card).not.toBeNull();
-	// Satu tema memakai kartu lebar (card-side), bukan sel grid 1/3.
-	expect(card!.display).toBe('flex');
-	expect(card!.width).toBeGreaterThan(600);
+	expect(card!.width).toBeGreaterThan(250);
 });

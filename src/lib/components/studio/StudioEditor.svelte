@@ -1,7 +1,7 @@
 <script lang="ts">
   import { listThemes } from '$lib/themes/registry';
   import './studio.css';
-  import { setContext, tick, untrack } from 'svelte';
+  import { onMount, setContext, tick, untrack } from 'svelte';
   import { deserialize } from '$app/forms';
   import { resolve } from '$app/paths';
   import { ArrowLeft, Save, Loader2, Check, Eye, PanelLeft, ChevronLeft, ChevronRight, Smartphone, Tablet, Monitor, X } from '@lucide/svelte';
@@ -63,6 +63,8 @@
     'Atur URL dan status publikasi undangan.'
   ];
   let index = $state(0);
+  let hydrated = $state(false);
+  onMount(() => { hydrated = true; });
   let pane = $state<HTMLElement>();
   let active = $derived(sections[index]![0]);
   let title = $derived([doc.content.couple.partner1.name, doc.content.couple.partner2.name].filter(Boolean).join(' & ') || 'Undangan baru');
@@ -127,7 +129,7 @@
   </button>
 {/snippet}
 
-<div class="creator-studio">
+<div class="creator-studio" data-hydrated={hydrated}>
   <header class="studio-topbar" inert={previewOpen}>
     <div class="studio-identity">
       <a href={resolve('/dashboard/invitations')} class="studio-back" aria-label="Kembali ke undangan"><ArrowLeft size={18} /></a>

@@ -3,10 +3,10 @@
 	import { resolve } from '$app/paths';
 	import type { PageProps } from './$types';
 	import Button from '$lib/components/ui/Button.svelte';
-	import Badge from '$lib/components/ui/Badge.svelte';
 	import EmptyState from '$lib/components/ui/EmptyState.svelte';
 
 	let { data }: PageProps = $props();
+	let headerHeight = $state(0);
 
 	const categories = $derived([...new Set(data.catalog.map((theme) => theme.category))]);
 	let activeCategory = $state('Semua');
@@ -25,6 +25,7 @@
 
 <div class="ui-app min-h-svh flex flex-col bg-base-100 text-base-content font-sans">
 	<header
+		bind:offsetHeight={headerHeight}
 		class="navbar bg-base-100/95 backdrop-blur border-b border-base-300 sticky top-0 z-40 px-4 sm:px-6 gap-2"
 	>
 		<div class="flex-1 min-w-0">
@@ -63,9 +64,12 @@
 	</header>
 
 	<main class="flex-1 w-full">
-		<section class="app-container py-10 md:py-[4.25rem]">
-			<div class="grid md:grid-cols-2 gap-10 items-center max-w-5xl mx-auto">
-				<div class="text-center md:text-left space-y-5">
+		<section
+			class="home-intro app-container grid items-center py-5 md:py-8"
+			style:min-height={`calc(100dvh - ${headerHeight}px)`}
+		>
+			<div class="intro-layout grid md:grid-cols-2 gap-5 md:gap-10 items-center w-full max-w-5xl mx-auto">
+				<div class="intro-copy text-center md:text-left space-y-5">
 					<p class="section-eyebrow text-primary">Undangan pernikahan digital</p>
 					<h1
 						class="text-4xl sm:text-5xl font-bold leading-tight font-display italic text-base-content"
@@ -75,36 +79,20 @@
 					<p class="text-base-content/70 max-w-xl mx-auto md:mx-0 leading-relaxed">
 						Satu tautan untuk menyambut tamu, berbagi cerita, dan menerima kabar kehadiran mereka.
 					</p>
-					<div class="flex flex-col sm:flex-row gap-3 justify-center md:justify-start pt-2">
-						<Button href="/themes/art-sunda" variant="primary">Lihat pratinjau tema</Button>
+					<div class="flex flex-col sm:flex-row gap-3 justify-center md:justify-start md:pt-2">
+						<Button href="/dashboard/invitations" variant="primary">Buat undangan</Button>
 						<Button href="#katalog" variant="outline">Jelajahi katalog</Button>
 					</div>
 				</div>
 
-				<div class="card bg-base-200 border border-base-300 shadow-sm">
-					<div class="card-body p-4">
-						{#if data.catalog[0]}
-							<div class="overflow-hidden rounded-box bg-base-100 aspect-[16/10]">
-								<img
-									src={data.catalog[0].previewAsset}
-									alt="Pratinjau tema {data.catalog[0].displayName}"
-									class="w-full h-full object-cover"
-									width="800"
-									height="600"
-								/>
-							</div>
-							<div class="flex items-center justify-between pt-2 px-1">
-								<div>
-									<p class="font-semibold">{data.catalog[0].displayName}</p>
-									<p class="text-sm text-base-content/60">
-										{data.catalog[0].category} · Versi {data.catalog[0].version}
-									</p>
-								</div>
-								<Badge tone="primary">Tema unggulan</Badge>
-							</div>
-						{/if}
-					</div>
-				</div>
+				<img
+					class="intro-image order-first md:order-none rounded-box"
+					src="/nirmala-invitations.webp"
+					alt="Contoh undangan pernikahan digital di dua layar ponsel"
+					width="1086"
+					height="1448"
+					fetchpriority="high"
+				/>
 			</div>
 		</section>
 
@@ -314,3 +302,30 @@
 		</div>
 	</footer>
 </div>
+
+<style>
+	.intro-image {
+		display: block;
+		width: 100%;
+		height: auto;
+		aspect-ratio: 3 / 4;
+		max-height: calc(100dvh - 10rem);
+		object-fit: cover;
+		object-position: 50% 55%;
+	}
+	@media (max-width: 47.99rem) {
+		.intro-copy { display: grid; gap: 1.25rem; }
+		.intro-copy > * { margin-block: 0; }
+		.intro-image { max-height: 38dvh; }
+	}
+
+	@media (max-width: 47.99rem) and (max-height: 49rem) {
+		.home-intro { padding-block: 0.75rem; }
+		.home-intro h1 { font-size: 1.875rem; }
+		.intro-layout, .intro-copy { gap: 0.75rem; }
+		.intro-image { max-height: 30dvh; }
+	}
+	@media (max-width: 47.99rem) and (max-height: 39rem) {
+		.intro-image { max-height: 18dvh; }
+	}
+</style>
