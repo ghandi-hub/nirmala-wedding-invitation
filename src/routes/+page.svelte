@@ -180,7 +180,7 @@
 								class="w-full h-full object-cover"
 							/>
 							{#if singleTheme.slug === 'art-sunda'}
-								<span class="badge badge-primary absolute top-3 left-3">Tema unggulan</span>
+								<span class="badge badge-primary w-fit h-auto whitespace-nowrap absolute top-3 left-3">Tema unggulan</span>
 							{/if}
 						</figure>
 						<div class="card-body p-6 lg:p-8 gap-3 justify-center">
@@ -218,7 +218,7 @@
 										class="w-full h-full object-cover"
 									/>
 									{#if theme.slug === 'art-sunda'}
-										<span class="badge badge-primary absolute top-3 left-3">Tema unggulan</span>
+										<span class="badge badge-primary w-fit h-auto whitespace-nowrap absolute top-3 left-3">Tema unggulan</span>
 									{/if}
 								</figure>
 								<div class="card-body p-5 gap-2">
