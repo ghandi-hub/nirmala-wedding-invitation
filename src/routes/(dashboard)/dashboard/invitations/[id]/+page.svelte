@@ -102,9 +102,9 @@
 	</header>
 
 	<!-- Editor tabs: satu bagian dibuka pada satu waktu agar form tetap ringkas. -->
-	<div class="tabs tabs-boxed bg-base-200 border border-base-300 p-1 overflow-x-auto" role="tablist" aria-label="Bagian editor">
+	<div class="tabs tabs-border border-b border-base-300 overflow-x-auto" role="tablist" aria-label="Bagian editor">
 		{#each sections as section (section.id)}
-			<button type="button" role="tab" class="tab whitespace-nowrap {activeSection === section.id ? 'tab-active' : ''}" aria-selected={activeSection === section.id} onclick={() => selectSection(section.id)}>
+			<button type="button" role="tab" class="tab tab-md whitespace-nowrap {activeSection === section.id ? 'tab-active' : ''}" aria-selected={activeSection === section.id} aria-controls={section.id} onclick={() => selectSection(section.id)}>
 				{section.label}
 			</button>
 		{/each}
