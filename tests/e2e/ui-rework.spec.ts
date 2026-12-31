@@ -59,19 +59,22 @@ test('ui rework: dashboard navigation exposes active item and mobile drawer togg
 	await login(page);
 	await page.goto('/dashboard/invitations');
 
-	const active = page.locator('nav a[aria-current="page"]');
+	const active = page.locator('.drawer-side nav a[aria-current="page"]');
 	await expect(active).toHaveCount(1);
 	await expect(active).toHaveText(/Undangan/);
 
-	// Mobile: sidebar desktop disembunyikan, drawer muncul via tombol Menu.
+	// Mobile: sidebar desktop hidden by drawer, drawer appears via toggle
 	await page.setViewportSize({ width: 390, height: 844 });
-	await expect(page.locator('aside.sidebar')).toBeHidden();
-	const toggle = page.locator('.menu-toggle');
+	await expect(page.locator('.drawer-side')).toBeHidden();
+	const toggle = page.locator('label.drawer-button[for="dashboard-drawer"]');
+	await expect(toggle).toBeVisible();
 	await toggle.click();
-	await expect(page.locator('#mobile-nav')).toBeVisible();
-	await expect(page.locator('#mobile-nav a[aria-current="page"]')).toHaveText(/Undangan/);
-	await toggle.click();
-	await expect(page.locator('#mobile-nav')).toHaveCount(0);
+	await expect(page.locator('.drawer-side')).toBeVisible();
+	await expect(page.locator('.drawer-side nav a[aria-current="page"]')).toHaveText(/Undangan/);
+	// Saat drawer terbuka, tombol tertutup panel samping; tutup lewat area
+	// overlay di sisi kanan (di luar panel) seperti pengguna asli.
+	await page.locator('.drawer-overlay').click({ position: { x: 360, y: 400 } });
+	await expect(page.locator('.drawer-side')).toBeHidden();
 });
 
 test('ui rework: invitation list filter and search show empty state', async ({ page }) => {
@@ -81,7 +84,7 @@ test('ui rework: invitation list filter and search show empty state', async ({ p
 	await expect(page.getByText('Tidak ada undangan yang cocok')).toBeVisible();
 	await page.getByRole('searchbox').fill('');
 	await page.getByRole('button', { name: 'Draft' }).click();
-	await expect(page.locator('section.table .row').first()).toBeVisible();
+	await expect(page.locator('table.table tbody tr').first()).toBeVisible();
 });
 
 test('ui rework: guest revoke requires inline confirmation', async ({ page }) => {

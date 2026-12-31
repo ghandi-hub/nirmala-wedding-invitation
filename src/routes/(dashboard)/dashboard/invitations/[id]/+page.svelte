@@ -1,5 +1,8 @@
 <script lang="ts">
 	import type { PageProps } from './$types';
+	import Button from '$lib/components/ui/Button.svelte';
+	import Badge from '$lib/components/ui/Badge.svelte';
+	import Alert from '$lib/components/ui/Alert.svelte';
 
 	let { data, form }: PageProps = $props();
 
@@ -17,300 +20,494 @@
 			? (form.unsupported as string[])
 			: []
 	);
+
+	const sections = [
+		{ id: 'sec-dasar', label: 'Dasar' },
+		{ id: 'sec-pasangan', label: 'Pasangan' },
+		{ id: 'sec-acara', label: 'Acara' },
+		{ id: 'sec-media', label: 'Media' },
+		{ id: 'sec-cerita', label: 'Cerita' },
+		{ id: 'sec-hadiah', label: 'Hadiah' },
+		{ id: 'sec-tema', label: 'RSVP & Tema' }
+	];
+
+	const messageTone = $derived(
+		form?.message && /disimpan|dihapus|ditambahkan|terbit|diunggah|dibuat/i.test(form.message)
+			? 'success'
+			: 'info'
+	);
 </script>
 
-<div class="editor-page">
-	<a class="back" href="/dashboard/invitations">&#8592; Semua undangan</a>
+<div class="space-y-6 min-w-0">
+	<a class="link link-hover text-sm inline-flex items-center gap-1" href="/dashboard/invitations">← Semua undangan</a>
 
-	<header class="editor-header">
-		<div class="editor-title">
-			<p class="eyebrow">EDITOR UNDANGAN</p>
-			<h1>{invitation.title}</h1>
-			<p class="meta">/{invitation.slug} &middot; Revisi {invitation.revision}</p>
-		</div>
-		<div class="editor-actions">
-			<span class={invitation.status === 'published' ? 'status published' : 'status'}>
-				{invitation.status === 'published' ? 'Terbit' : 'Draft'}
-			</span>
-			<a class="btn secondary" href={'/dashboard/invitations/' + invitation.id + '/preview'}>Pratinjau</a>
-			{#if invitation.status === 'published'}
-				<a class="btn secondary" href={'/invitation/' + invitation.slug} target="_blank" rel="noopener noreferrer">Lihat publik</a>
+	<!-- Editor header: status, save state, preview, publish -->
+	<header class="card bg-base-100 border border-base-300 shadow-sm">
+		<div class="card-body p-5 sm:p-6 gap-4">
+			<div class="flex flex-col lg:flex-row justify-between items-start lg:items-end gap-4">
+				<div class="space-y-1 min-w-0">
+					<p class="section-eyebrow text-primary">EDITOR UNDANGAN</p>
+					<h1 class="text-2xl sm:text-3xl font-bold font-display italic break-words">{invitation.title}</h1>
+					<p class="text-sm text-base-content/60">/{invitation.slug} &middot; Revisi {invitation.revision}</p>
+				</div>
+
+				<div class="flex flex-wrap items-center gap-2 sm:gap-3">
+					<span
+						class="status badge badge-lg {invitation.status === 'published' ? 'badge-success' : 'badge-ghost'} gap-1"
+					>
+						{#if invitation.status === 'published'}
+							<svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>
+						{:else}
+							<svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M3 20h3l11-11a2.8 2.8 0 0 0-4-4L2 16v4"/></svg>
+						{/if}
+						{invitation.status === 'published' ? 'Terbit' : 'Draft'}
+					</span>
+
+					<a
+						class="btn btn-outline btn-sm"
+						href={'/dashboard/invitations/' + invitation.id + '/preview'}
+						aria-label="Buka pratinjau undangan"
+					>
+						Pratinjau
+					</a>
+					{#if invitation.status === 'published'}
+						<a
+							class="btn btn-ghost btn-sm"
+							href={'/invitation/' + invitation.slug}
+							target="_blank"
+							rel="noopener noreferrer"
+							aria-label="Lihat halaman publik undangan"
+						>
+							Lihat publik
+						</a>
+					{/if}
+				</div>
+			</div>
+
+			{#if form?.message}
+				<Alert tone={messageTone}>{form.message}</Alert>
 			{/if}
 		</div>
 	</header>
 
-	{#if form?.message}
-		<div class="notice" role="status" aria-live="polite">{form.message}</div>
-	{/if}
+	<!-- Section navigation (anchors, selalu tersedia tanpa JS) -->
+	<nav class="tabs tabs-boxed bg-base-200 border border-base-300 p-1 overflow-x-auto" aria-label="Navigasi bagian editor">
+		{#each sections as section (section.id)}
+			<a class="tab whitespace-nowrap" href={'#' + section.id}>{section.label}</a>
+		{/each}
+	</nav>
 
-	<div class="editor-grid">
+	<div class="grid grid-cols-1 gap-5">
 		<!-- Dasar -->
-		<section class="card" aria-labelledby="sec-dasar">
-			<h2 id="sec-dasar">Dasar</h2>
-			<form method="POST" action="?/edit">
-				<input type="hidden" name="revision" value={invitation.revision} />
-				<label>Judul undangan<input name="title" value={invitation.title} required maxlength="160" /></label>
-				<div class="two-col">
-					<label>Pasangan 1<input name="partnerOne" value={partnerOne} required maxlength="80" /></label>
-					<label>Pasangan 2<input name="partnerTwo" value={partnerTwo} required maxlength="80" /></label>
-				</div>
-				<label>Teks penutup<textarea name="closingText" maxlength="2000">{invitation.closingText ?? ''}</textarea></label>
-				<div class="checks">
-					<label class="check"><input type="checkbox" name="rsvpEnabled" checked={invitation.rsvpEnabled} /> RSVP aktif</label>
-					<label class="check"><input type="checkbox" name="wishesEnabled" checked={invitation.wishesEnabled} /> Ucapan aktif</label>
-				</div>
-				<button class="btn primary" type="submit">Simpan</button>
-			</form>
+		<section id="sec-dasar" class="card bg-base-100 border border-base-300 shadow-sm scroll-mt-24" aria-labelledby="h-dasar">
+			<div class="card-body p-5 sm:p-6 gap-4">
+				<h2 id="h-dasar" class="card-title text-lg">Dasar</h2>
+				<form method="POST" action="?/edit" class="grid grid-cols-1 gap-4">
+					<input type="hidden" name="revision" value={invitation.revision} />
+
+					<label class="form-control w-full">
+						<span class="label-text py-1">Judul undangan</span>
+						<input name="title" value={invitation.title} required maxlength="160" class="input input-bordered w-full" />
+					</label>
+
+					<div class="grid sm:grid-cols-2 gap-4">
+						<label class="form-control w-full">
+							<span class="label-text py-1">Pasangan 1</span>
+							<input name="partnerOne" value={partnerOne} required maxlength="80" class="input input-bordered w-full" />
+						</label>
+						<label class="form-control w-full">
+							<span class="label-text py-1">Pasangan 2</span>
+							<input name="partnerTwo" value={partnerTwo} required maxlength="80" class="input input-bordered w-full" />
+						</label>
+					</div>
+
+					<label class="form-control w-full">
+						<span class="label-text py-1">Teks penutup</span>
+						<textarea name="closingText" maxlength="2000" class="textarea textarea-bordered w-full">{invitation.closingText ?? ''}</textarea>
+					</label>
+
+					<div class="flex flex-wrap gap-6">
+						<label class="label cursor-pointer gap-2">
+							<input type="checkbox" name="rsvpEnabled" checked={invitation.rsvpEnabled} class="toggle toggle-primary toggle-sm" />
+							<span class="label-text">RSVP aktif</span>
+						</label>
+						<label class="label cursor-pointer gap-2">
+							<input type="checkbox" name="wishesEnabled" checked={invitation.wishesEnabled} class="toggle toggle-primary toggle-sm" />
+							<span class="label-text">Ucapan aktif</span>
+						</label>
+					</div>
+
+					<div><Button type="submit" variant="primary">Simpan</Button></div>
+				</form>
+			</div>
 		</section>
 
 		<!-- Publikasi -->
-		<section class="card" aria-labelledby="sec-publikasi">
-			<h2 id="sec-publikasi">Publikasi</h2>
-			{#if invitation.status === 'published'}
-				<p class="hint">Undangan terbit. Tautan publik aktif di <code>/invitation/{invitation.slug}</code>.</p>
-				<form method="POST" action="?/unpublish">
-					<label class="check"><input type="checkbox" name="confirm" value="yes" required /> Saya yakin membatalkan publikasi</label>
-					<button class="btn danger" type="submit">Batal Publikasi</button>
-				</form>
-			{:else}
-				<p class="hint">Undangan masih draft. Belum tampil di publik sampai diterbitkan.</p>
-				<form method="POST" action="?/publish">
-					<label class="check"><input type="checkbox" name="confirm" value="yes" required /> Saya yakin menerbitkan undangan ini</label>
-					<button class="btn primary" type="submit">Terbitkan</button>
-				</form>
-			{/if}
+		<section id="sec-publikasi" class="card bg-base-100 border border-base-300 shadow-sm scroll-mt-24" aria-labelledby="h-publikasi">
+			<div class="card-body p-5 sm:p-6 gap-4">
+				<h2 id="h-publikasi" class="card-title text-lg">Publikasi</h2>
+				{#if invitation.status === 'published'}
+					<p class="text-sm text-base-content/70">
+						Undangan terbit. Tautan publik aktif di <code class="bg-base-200 px-1 rounded">/invitation/{invitation.slug}</code>.
+					</p>
+					<form method="POST" action="?/unpublish" class="grid grid-cols-1 gap-3">
+						<label class="label cursor-pointer gap-2 justify-start">
+							<input type="checkbox" name="confirm" value="yes" required class="checkbox checkbox-error checkbox-sm" />
+							<span class="label-text">Saya yakin membatalkan publikasi</span>
+						</label>
+						<div><Button type="submit" variant="danger">Batal Publikasi</Button></div>
+					</form>
+				{:else}
+					<p class="text-sm text-base-content/70">Undangan masih draft. Belum tampil di publik sampai diterbitkan.</p>
+					<form method="POST" action="?/publish" class="grid grid-cols-1 gap-3">
+						<label class="label cursor-pointer gap-2 justify-start">
+							<input type="checkbox" name="confirm" value="yes" required class="checkbox checkbox-primary checkbox-sm" />
+							<span class="label-text">Saya yakin menerbitkan undangan ini</span>
+						</label>
+						<div><Button type="submit" variant="primary">Terbitkan</Button></div>
+					</form>
+				{/if}
+			</div>
 		</section>
 
 		<!-- Pasangan -->
-		<section class="card" aria-labelledby="sec-pasangan">
-			<h2 id="sec-pasangan">Pasangan</h2>
-			{#if partners.length}
-				<ul class="item-list">
-					{#each partners as partner (partner.id)}
-						<li><b>{partner.position}.</b> {partner.displayName}{#if partner.fullName} &mdash; {partner.fullName}{/if}</li>
-					{/each}
-				</ul>
-			{:else}
-				<p class="hint">Belum ada pasangan.</p>
-			{/if}
-			<form method="POST" action="?/add_partner">
-				<div class="two-col">
-					<label>Posisi<select name="position"><option value="1">1</option><option value="2">2</option></select></label>
-					<label>Nama tampil<input name="displayName" required maxlength="160" /></label>
-				</div>
-				<label>Nama lengkap<input name="fullName" maxlength="240" /></label>
-				<label>Profil<textarea name="profile" maxlength="2000"></textarea></label>
-				<label>Keluarga<input name="familyText" maxlength="500" /></label>
-				<button class="btn primary" type="submit">Simpan pasangan</button>
-			</form>
+		<section id="sec-pasangan" class="card bg-base-100 border border-base-300 shadow-sm scroll-mt-24" aria-labelledby="h-pasangan">
+			<div class="card-body p-5 sm:p-6 gap-4">
+				<h2 id="h-pasangan" class="card-title text-lg">Pasangan</h2>
+
+				{#if partners.length}
+					<ul class="list bg-base-200 border border-base-300 rounded-box">
+						{#each partners as partner (partner.id)}
+							<li class="list-row p-3 gap-3">
+								<span class="badge badge-ghost">{partner.position}</span>
+								<span class="min-w-0 break-words">
+									{partner.displayName}{#if partner.fullName} &mdash; {partner.fullName}{/if}
+								</span>
+							</li>
+						{/each}
+					</ul>
+				{:else}
+					<p class="text-sm text-base-content/60">Belum ada pasangan.</p>
+				{/if}
+
+				<form method="POST" action="?/add_partner" class="grid grid-cols-1 gap-4 border-t border-base-300 pt-4">
+					<div class="grid sm:grid-cols-2 gap-4">
+						<label class="form-control w-full">
+							<span class="label-text py-1">Posisi</span>
+							<select name="position" class="select select-bordered w-full">
+								<option value="1">1</option>
+								<option value="2">2</option>
+							</select>
+						</label>
+						<label class="form-control w-full">
+							<span class="label-text py-1">Nama tampil</span>
+							<input name="displayName" required maxlength="160" class="input input-bordered w-full" />
+						</label>
+					</div>
+					<label class="form-control w-full">
+						<span class="label-text py-1">Nama lengkap</span>
+						<input name="fullName" maxlength="240" class="input input-bordered w-full" />
+					</label>
+					<label class="form-control w-full">
+						<span class="label-text py-1">Profil</span>
+						<textarea name="profile" maxlength="2000" class="textarea textarea-bordered w-full"></textarea>
+					</label>
+					<label class="form-control w-full">
+						<span class="label-text py-1">Keluarga</span>
+						<input name="familyText" maxlength="500" class="input input-bordered w-full" />
+					</label>
+					<div><Button type="submit" variant="primary">Simpan pasangan</Button></div>
+				</form>
+			</div>
 		</section>
 
 		<!-- Acara -->
-		<section class="card" aria-labelledby="sec-acara">
-			<h2 id="sec-acara">Acara</h2>
-			{#if events.length}
-				<ul class="item-list">
-					{#each events as event (event.id)}
-						<li class="item-row">
-							<span><b>{event.title}</b> ({event.kind}) &mdash; {event.venue}, {event.timeZone}</span>
-							<form method="POST" action="?/delete_event">
-								<input type="hidden" name="eventId" value={event.id} />
-								<button class="btn ghost" type="submit">Hapus</button>
-							</form>
-						</li>
-					{/each}
-				</ul>
-			{:else}
-				<p class="hint">Belum ada acara.</p>
-			{/if}
-			<form method="POST" action="?/add_event">
-				<div class="two-col">
-					<label>Jenis
-						<select name="kind"><option value="akad">Akad</option><option value="resepsi">Resepsi</option><option value="other">Lainnya</option></select>
+		<section id="sec-acara" class="card bg-base-100 border border-base-300 shadow-sm scroll-mt-24" aria-labelledby="h-acara">
+			<div class="card-body p-5 sm:p-6 gap-4">
+				<h2 id="h-acara" class="card-title text-lg">Acara</h2>
+
+				{#if events.length}
+					<div class="overflow-x-auto">
+						<table class="table table-sm">
+							<thead>
+								<tr><th>Judul</th><th>Jenis</th><th>Tempat</th><th class="text-right">Aksi</th></tr>
+							</thead>
+							<tbody>
+								{#each events as event (event.id)}
+									<tr>
+										<td class="font-medium">{event.title}</td>
+										<td>{event.kind}</td>
+										<td class="break-words">{event.venue}, {event.timeZone}</td>
+										<td class="text-right">
+											<form method="POST" action="?/delete_event">
+												<input type="hidden" name="eventId" value={event.id} />
+												<Button type="submit" variant="ghost" size="sm">Hapus</Button>
+											</form>
+										</td>
+									</tr>
+								{/each}
+							</tbody>
+						</table>
+					</div>
+				{:else}
+					<p class="text-sm text-base-content/60">Belum ada acara.</p>
+				{/if}
+
+				<form method="POST" action="?/add_event" class="grid grid-cols-1 gap-4 border-t border-base-300 pt-4">
+					<div class="grid sm:grid-cols-2 gap-4">
+						<label class="form-control w-full">
+							<span class="label-text py-1">Jenis</span>
+							<select name="kind" class="select select-bordered w-full">
+								<option value="akad">Akad</option>
+								<option value="resepsi">Resepsi</option>
+								<option value="other">Lainnya</option>
+							</select>
+						</label>
+						<label class="form-control w-full">
+							<span class="label-text py-1">Judul</span>
+							<input name="title" required class="input input-bordered w-full" />
+						</label>
+					</div>
+					<div class="grid sm:grid-cols-2 gap-4">
+						<label class="form-control w-full">
+							<span class="label-text py-1">Mulai (ISO)</span>
+							<input name="startsAt" placeholder="2026-06-12T09:00:00+07:00" required class="input input-bordered w-full" />
+						</label>
+						<label class="form-control w-full">
+							<span class="label-text py-1">Selesai (opsional)</span>
+							<input name="endsAt" placeholder="2026-06-12T11:00:00+07:00" class="input input-bordered w-full" />
+						</label>
+					</div>
+					<div class="grid sm:grid-cols-2 gap-4">
+						<label class="form-control w-full">
+							<span class="label-text py-1">Zona waktu</span>
+							<input name="timeZone" value="Asia/Jakarta" required class="input input-bordered w-full" />
+						</label>
+						<label class="form-control w-full">
+							<span class="label-text py-1">Tempat</span>
+							<input name="venue" required class="input input-bordered w-full" />
+						</label>
+					</div>
+					<label class="form-control w-full">
+						<span class="label-text py-1">Alamat</span>
+						<input name="address" required class="input input-bordered w-full" />
 					</label>
-					<label>Judul<input name="title" required /></label>
-				</div>
-				<div class="two-col">
-					<label>Mulai (ISO)<input name="startsAt" placeholder="2026-06-12T09:00:00+07:00" required /></label>
-					<label>Selesai (opsional)<input name="endsAt" placeholder="2026-06-12T11:00:00+07:00" /></label>
-				</div>
-				<div class="two-col">
-					<label>Zona waktu<input name="timeZone" value="Asia/Jakarta" required /></label>
-					<label>Tempat<input name="venue" required /></label>
-				</div>
-				<label>Alamat<input name="address" required /></label>
-				<label>URL peta (https)<input name="mapUrl" placeholder="https://…" /></label>
-				<button class="btn primary" type="submit">Tambah acara</button>
-			</form>
-		</section>
-
-		<!-- Cerita -->
-		<section class="card" aria-labelledby="sec-cerita">
-			<h2 id="sec-cerita">Cerita</h2>
-			{#if stories.length}
-				<ul class="item-list">
-					{#each stories as story (story.id)}
-						<li class="item-row">
-							<span><b>{story.title}</b>{#if story.occurredOn} ({story.occurredOn}){/if}</span>
-							<form method="POST" action="?/delete_story">
-								<input type="hidden" name="storyId" value={story.id} />
-								<button class="btn ghost" type="submit">Hapus</button>
-							</form>
-						</li>
-					{/each}
-				</ul>
-			{:else}
-				<p class="hint">Belum ada cerita.</p>
-			{/if}
-			<form method="POST" action="?/add_story">
-				<div class="two-col">
-					<label>Judul<input name="title" required /></label>
-					<label>Tanggal (YYYY-MM-DD)<input name="occurredOn" placeholder="2025-02-10" /></label>
-				</div>
-				<label>Isi<textarea name="body" required maxlength="10000"></textarea></label>
-				<button class="btn primary" type="submit">Tambah cerita</button>
-			</form>
-		</section>
-
-		<!-- Hadiah -->
-		<section class="card" aria-labelledby="sec-hadiah">
-			<h2 id="sec-hadiah">Hadiah</h2>
-			<p class="hint">Rekening hanya ditampilkan, tidak ada alur pembayaran.</p>
-			{#if gifts.length}
-				<ul class="item-list">
-					{#each gifts as gift (gift.id)}
-						<li class="item-row">
-							<span><b>{gift.provider}</b> &mdash; {gift.accountName} {gift.accountNumber} <span class="meta">{gift.visible ? 'Tampil' : 'Sembunyi'}</span></span>
-							<form method="POST" action="?/delete_gift">
-								<input type="hidden" name="giftId" value={gift.id} />
-								<button class="btn ghost" type="submit">Hapus</button>
-							</form>
-						</li>
-					{/each}
-				</ul>
-			{:else}
-				<p class="hint">Belum ada rekening.</p>
-			{/if}
-			<form method="POST" action="?/add_gift">
-				<div class="two-col">
-					<label>Posisi<input type="number" name="position" value="1" min="0" max="999" required /></label>
-					<label>Provider<input name="provider" required /></label>
-				</div>
-				<div class="two-col">
-					<label>Atas nama<input name="accountName" required /></label>
-					<label>Nomor rekening<input name="accountNumber" required /></label>
-				</div>
-				<label class="check"><input type="checkbox" name="visible" /> Tampilkan di publik</label>
-				<button class="btn primary" type="submit">Simpan hadiah</button>
-			</form>
+					<label class="form-control w-full">
+						<span class="label-text py-1">URL peta (https)</span>
+						<input name="mapUrl" placeholder="https://…" class="input input-bordered w-full" />
+					</label>
+					<div><Button type="submit" variant="primary">Tambah acara</Button></div>
+				</form>
+			</div>
 		</section>
 
 		<!-- Media -->
-		<section class="card" aria-labelledby="sec-media">
-			<h2 id="sec-media">Media</h2>
-			<p class="hint">Format JPG, PNG, WebP, MP3, atau OGG. Batas ukuran mengikuti validasi server.</p>
-			<form method="POST" action="?/upload" enctype="multipart/form-data">
-				<label>Berkas<input type="file" name="file" accept="image/jpeg,image/png,image/webp,audio/mpeg,audio/ogg" required /></label>
-				<div class="two-col">
-					<label>Peran<select name="role">
-						<option value="gallery">Galeri</option><option value="cover">Cover</option>
-						<option value="profile">Profil</option><option value="story">Story</option>
-						<option value="social">Social</option><option value="audio">Audio</option>
-					</select></label>
-					<label>Posisi<input type="number" name="position" value="0" min="0" max="999" /></label>
-				</div>
-				<label>Alt text<input name="altText" maxlength="240" /></label>
-				<button class="btn primary" type="submit">Unggah media</button>
-			</form>
+		<section id="sec-media" class="card bg-base-100 border border-base-300 shadow-sm scroll-mt-24" aria-labelledby="h-media">
+			<div class="card-body p-5 sm:p-6 gap-4">
+				<h2 id="h-media" class="card-title text-lg">Media</h2>
+				<p class="text-sm text-base-content/60">
+					Format JPG, PNG, WebP, MP3, atau OGG. Batas ukuran mengikuti validasi server.
+				</p>
+				<form method="POST" action="?/upload" enctype="multipart/form-data" class="grid grid-cols-1 gap-4">
+					<label class="form-control w-full">
+						<span class="label-text py-1">Berkas</span>
+						<input
+							type="file"
+							name="file"
+							accept="image/jpeg,image/png,image/webp,audio/mpeg,audio/ogg"
+							required
+							class="file-input file-input-bordered w-full"
+						/>
+					</label>
+					<div class="grid sm:grid-cols-2 gap-4">
+						<label class="form-control w-full">
+							<span class="label-text py-1">Peran</span>
+							<select name="role" class="select select-bordered w-full">
+								<option value="gallery">Galeri</option>
+								<option value="cover">Cover</option>
+								<option value="profile">Profil</option>
+								<option value="story">Story</option>
+								<option value="social">Social</option>
+								<option value="audio">Audio</option>
+							</select>
+						</label>
+						<label class="form-control w-full">
+							<span class="label-text py-1">Posisi</span>
+							<input type="number" name="position" value="0" min="0" max="999" class="input input-bordered w-full" />
+						</label>
+					</div>
+					<label class="form-control w-full">
+						<span class="label-text py-1">Alt text</span>
+						<input name="altText" maxlength="240" class="input input-bordered w-full" />
+					</label>
+					<div><Button type="submit" variant="primary">Unggah media</Button></div>
+				</form>
+			</div>
 		</section>
 
-		<!-- Tema -->
-		<section class="card" aria-labelledby="sec-tema">
-			<h2 id="sec-tema">Tema</h2>
-			<p class="hint">Aktif: <b>{currentTheme?.displayName ?? invitation.themeSlug ?? 'tidak diketahui'}</b> ({invitation.themeSlug ?? '-'} {invitation.themeVersion ?? ''})</p>
-			{#if unsupportedList.length}
-				<p class="notice warn" role="alert">
-					Fitur tidak tampil pada tema tujuan: {unsupportedList.join(', ')}. Centang konfirmasi lalu simpan ulang.
+		<!-- Cerita -->
+		<section id="sec-cerita" class="card bg-base-100 border border-base-300 shadow-sm scroll-mt-24" aria-labelledby="h-cerita">
+			<div class="card-body p-5 sm:p-6 gap-4">
+				<h2 id="h-cerita" class="card-title text-lg">Cerita</h2>
+
+				{#if stories.length}
+					<ul class="list bg-base-200 border border-base-300 rounded-box">
+						{#each stories as story (story.id)}
+							<li class="list-row p-3 items-center gap-3">
+								<span class="min-w-0 flex-1 break-words">
+									<strong>{story.title}</strong>
+									{#if story.occurredOn}<span class="block text-sm text-base-content/60">{story.occurredOn}</span>{/if}
+								</span>
+								<form method="POST" action="?/delete_story">
+									<input type="hidden" name="storyId" value={story.id} />
+									<Button type="submit" variant="ghost" size="sm">Hapus</Button>
+								</form>
+							</li>
+						{/each}
+					</ul>
+				{:else}
+					<p class="text-sm text-base-content/60">Belum ada cerita.</p>
+				{/if}
+
+				<form method="POST" action="?/add_story" class="grid grid-cols-1 gap-4 border-t border-base-300 pt-4">
+					<div class="grid sm:grid-cols-2 gap-4">
+						<label class="form-control w-full">
+							<span class="label-text py-1">Judul</span>
+							<input name="title" required class="input input-bordered w-full" />
+						</label>
+						<label class="form-control w-full">
+							<span class="label-text py-1">Tanggal (YYYY-MM-DD)</span>
+							<input name="occurredOn" placeholder="2025-02-10" class="input input-bordered w-full" />
+						</label>
+					</div>
+					<label class="form-control w-full">
+						<span class="label-text py-1">Isi</span>
+						<textarea name="body" required maxlength="10000" class="textarea textarea-bordered w-full"></textarea>
+					</label>
+					<div><Button type="submit" variant="primary">Tambah cerita</Button></div>
+				</form>
+			</div>
+		</section>
+
+		<!-- Hadiah -->
+		<section id="sec-hadiah" class="card bg-base-100 border border-base-300 shadow-sm scroll-mt-24" aria-labelledby="h-hadiah">
+			<div class="card-body p-5 sm:p-6 gap-4">
+				<h2 id="h-hadiah" class="card-title text-lg">Hadiah</h2>
+				<p class="text-sm text-base-content/60">Rekening hanya ditampilkan, tidak ada alur pembayaran.</p>
+
+				{#if gifts.length}
+					<div class="overflow-x-auto">
+						<table class="table table-sm">
+							<thead>
+								<tr><th>Provider</th><th>Atas nama</th><th>Nomor</th><th>Status</th><th class="text-right">Aksi</th></tr>
+							</thead>
+							<tbody>
+								{#each gifts as gift (gift.id)}
+									<tr>
+										<td class="font-medium">{gift.provider}</td>
+										<td>{gift.accountName}</td>
+										<td>{gift.accountNumber}</td>
+										<td>
+											<Badge tone={gift.visible ? 'success' : 'neutral'}>
+												{gift.visible ? 'Tampil' : 'Sembunyi'}
+											</Badge>
+										</td>
+										<td class="text-right">
+											<form method="POST" action="?/delete_gift">
+												<input type="hidden" name="giftId" value={gift.id} />
+												<Button type="submit" variant="ghost" size="sm">Hapus</Button>
+											</form>
+										</td>
+									</tr>
+								{/each}
+							</tbody>
+						</table>
+					</div>
+				{:else}
+					<p class="text-sm text-base-content/60">Belum ada rekening.</p>
+				{/if}
+
+				<form method="POST" action="?/add_gift" class="grid grid-cols-1 gap-4 border-t border-base-300 pt-4">
+					<div class="grid sm:grid-cols-2 gap-4">
+						<label class="form-control w-full">
+							<span class="label-text py-1">Posisi</span>
+							<input type="number" name="position" value="1" min="0" max="999" required class="input input-bordered w-full" />
+						</label>
+						<label class="form-control w-full">
+							<span class="label-text py-1">Provider</span>
+							<input name="provider" required class="input input-bordered w-full" />
+						</label>
+					</div>
+					<div class="grid sm:grid-cols-2 gap-4">
+						<label class="form-control w-full">
+							<span class="label-text py-1">Atas nama</span>
+							<input name="accountName" required class="input input-bordered w-full" />
+						</label>
+						<label class="form-control w-full">
+							<span class="label-text py-1">Nomor rekening</span>
+							<input name="accountNumber" required class="input input-bordered w-full" />
+						</label>
+					</div>
+					<label class="label cursor-pointer gap-2 justify-start">
+						<input type="checkbox" name="visible" class="toggle toggle-primary toggle-sm" />
+						<span class="label-text">Tampilkan di publik</span>
+					</label>
+					<div><Button type="submit" variant="primary">Simpan hadiah</Button></div>
+				</form>
+			</div>
+		</section>
+
+		<!-- RSVP & Tema -->
+		<section id="sec-tema" class="card bg-base-100 border border-base-300 shadow-sm scroll-mt-24" aria-labelledby="h-tema">
+			<div class="card-body p-5 sm:p-6 gap-4">
+				<h2 id="h-tema" class="card-title text-lg">RSVP &amp; Tema</h2>
+				<p class="text-sm text-base-content/70">
+					Aktif: <strong>{currentTheme?.displayName ?? invitation.themeSlug ?? 'tidak diketahui'}</strong>
+					({invitation.themeSlug ?? '-'} {invitation.themeVersion ?? ''}). Pengaturan RSVP dan ucapan ada di bagian Dasar.
 				</p>
-			{/if}
-			<form method="POST" action="?/select_theme">
-				<input type="hidden" name="revision" value={invitation.revision} />
-				<div class="two-col">
-					<label>Tema
-						<select name="slug">
-							{#each themes as theme (theme.slug + '@' + theme.version)}
-								<option value={theme.slug} selected={theme.slug === invitation.themeSlug}>
-									{theme.displayName} ({theme.version})
-								</option>
-							{:else}
-								<option value="">Tidak ada tema tersedia</option>
-							{/each}
-						</select>
-					</label>
-					<label>Versi<input name="version" value={invitation.themeVersion ?? themes[0]?.version ?? '1.0.0'} required /></label>
-				</div>
-				{#each unsupportedList as feature (feature)}
-					<label class="check">
-						<input type="checkbox" name="confirmedUnsupported" value={feature} />
-						Saya paham fitur <b>{feature}</b> tidak tampil pada tema tujuan
-					</label>
-				{/each}
-				<button class="btn primary" type="submit">Simpan tema</button>
-			</form>
+
+				{#if unsupportedList.length}
+					<Alert tone="warning">
+						Fitur tidak tampil pada tema tujuan: {unsupportedList.join(', ')}. Centang konfirmasi lalu simpan ulang.
+					</Alert>
+				{/if}
+
+				<form method="POST" action="?/select_theme" class="grid grid-cols-1 gap-4">
+					<input type="hidden" name="revision" value={invitation.revision} />
+					<div class="grid sm:grid-cols-2 gap-4">
+						<label class="form-control w-full">
+							<span class="label-text py-1">Tema</span>
+							<select name="slug" class="select select-bordered w-full">
+								{#each themes as theme (theme.slug + '@' + theme.version)}
+									<option value={theme.slug} selected={theme.slug === invitation.themeSlug}>
+										{theme.displayName} ({theme.version})
+									</option>
+								{:else}
+									<option value="">Tidak ada tema tersedia</option>
+								{/each}
+							</select>
+						</label>
+						<label class="form-control w-full">
+							<span class="label-text py-1">Versi</span>
+							<input
+								name="version"
+								value={invitation.themeVersion ?? themes[0]?.version ?? '1.0.0'}
+								required
+								class="input input-bordered w-full"
+							/>
+						</label>
+					</div>
+
+					{#each unsupportedList as feature (feature)}
+						<label class="label cursor-pointer gap-2 justify-start">
+							<input type="checkbox" name="confirmedUnsupported" value={feature} class="checkbox checkbox-primary checkbox-sm" />
+							<span class="label-text">Saya paham fitur <strong>{feature}</strong> tidak tampil pada tema tujuan</span>
+						</label>
+					{/each}
+
+					<div><Button type="submit" variant="primary">Simpan tema</Button></div>
+				</form>
+			</div>
 		</section>
 	</div>
 </div>
-
-<style>
-	.editor-page { display: grid; gap: var(--space-24); }
-	.back { font-size: 0.875rem; text-decoration: none; }
-	.editor-header { display: flex; justify-content: space-between; align-items: end; gap: var(--space-16); flex-wrap: wrap; }
-	.eyebrow { letter-spacing: 0.14em; font-size: 0.75rem; color: var(--color-accent); font-weight: 600; text-transform: uppercase; margin: 0; }
-	h1 { font: italic 600 clamp(1.65rem, 4vw, 2.5rem)/1.15 var(--font-heading); margin: var(--space-8) 0; }
-	.meta { color: var(--color-muted); font-size: 0.875rem; margin: 0; }
-	.editor-actions { display: flex; align-items: center; gap: var(--space-12); flex-wrap: wrap; }
-	.status { display: inline-flex; align-items: center; padding: 6px 12px; border-radius: 999px; background: #EEE6DF; color: #6E5C4F; font: 600 0.75rem var(--font-body); text-transform: uppercase; letter-spacing: 0.04em; }
-	.status.published { background: var(--color-green-light); color: var(--color-green); }
-
-	.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-8); border-radius: var(--radius-sm); border: 1px solid transparent; padding: 10px 16px; font: 500 0.9375rem var(--font-body); cursor: pointer; text-decoration: none; transition: background var(--transition-fast), border-color var(--transition-fast); }
-	.btn:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
-	.btn.primary { background: var(--color-accent); color: #fff; }
-	.btn.primary:hover { background: var(--color-accent-hover); }
-	.btn.secondary { background: var(--color-surface); color: var(--color-ink); border-color: var(--color-border); }
-	.btn.secondary:hover { border-color: var(--color-border-hover); }
-	.btn.ghost { background: transparent; color: var(--color-muted); border-color: transparent; padding: 6px 10px; font-size: 0.875rem; }
-	.btn.ghost:hover { background: rgba(62, 52, 43, 0.06); color: var(--color-ink); }
-	.btn.danger { background: var(--color-danger); color: #fff; }
-
-	.notice { padding: var(--space-12) var(--space-16); border-radius: var(--radius-sm); border: 1px solid #DCEEE2; background: var(--color-green-light); color: var(--color-green); font-size: 0.9375rem; }
-	.notice.warn { border-color: #EAD5A0; background: #FFF4D6; color: #7A5B00; }
-
-	.editor-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-24); align-items: start; }
-	.card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-24); }
-	h2 { font: 600 1.25rem var(--font-heading); margin: 0 0 var(--space-16); }
-	.hint { color: var(--color-muted); font-size: 0.875rem; margin: 0 0 var(--space-12); }
-	.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-12); }
-
-	label { display: block; margin-bottom: var(--space-12); font-size: 0.875rem; color: var(--color-muted); }
-	label.check { display: flex; align-items: center; gap: var(--space-8); color: var(--color-ink); }
-	label.check input { width: 18px; height: 18px; margin: 0; accent-color: var(--color-accent); flex-shrink: 0; }
-	input, textarea, select { display: block; width: 100%; box-sizing: border-box; margin-top: var(--space-4); padding: 10px 12px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font: 1rem var(--font-body); background: var(--color-surface); color: var(--color-ink); }
-	textarea { min-height: 96px; resize: vertical; }
-	input:focus-visible, textarea:focus-visible, select:focus-visible { outline: var(--focus-ring); border-color: var(--color-accent); }
-
-	.item-list { list-style: none; margin: 0 0 var(--space-16); padding: 0; display: grid; }
-	.item-list li { padding: var(--space-12) 0; border-top: 1px solid var(--color-border); font-size: 0.9375rem; }
-	.item-list li:first-child { border-top: 0; }
-	.item-row { display: flex; justify-content: space-between; align-items: center; gap: var(--space-12); }
-	.item-row span { min-width: 0; overflow-wrap: anywhere; }
-
-	@media (max-width: 900px) {
-		.editor-grid { grid-template-columns: 1fr; }
-	}
-	@media (max-width: 560px) {
-		.two-col { grid-template-columns: 1fr; }
-		.editor-header { align-items: stretch; }
-		.editor-actions { width: 100%; }
-		.editor-actions .btn { flex: 1; }
-	}
-</style>

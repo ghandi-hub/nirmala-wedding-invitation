@@ -1,15 +1,26 @@
 <script lang="ts">
 	import type { PageProps } from './$types';
 	import Badge from '$lib/components/ui/Badge.svelte';
+	import Button from '$lib/components/ui/Button.svelte';
+	import Alert from '$lib/components/ui/Alert.svelte';
+	import Dialog from '$lib/components/ui/Dialog.svelte';
+	import EmptyState from '$lib/components/ui/EmptyState.svelte';
 
 	let { data, form }: PageProps = $props();
 
 	let linkInput = $state<HTMLInputElement>();
 	let copied = $state(false);
-	let confirmRevoke = $state<string | null>(null);
+	let createOpen = $state(false);
+	let revokeTarget = $state<{ id: string; name: string } | null>(null);
+	let regenerateTarget = $state<{ id: string; name: string } | null>(null);
+	let linkDialogOpen = $state(false);
 
-	async function copyLink(event: MouseEvent) {
-		const button = event.currentTarget as HTMLButtonElement;
+	const hasLink = $derived(Boolean(form?.personalLink));
+	$effect(() => {
+		if (hasLink) linkDialogOpen = true;
+	});
+
+	async function copyLink() {
 		const value = form?.personalLink;
 		if (!value) return;
 		copied = false;
@@ -20,79 +31,119 @@
 				return;
 			}
 		} catch {
-			// Clipboard API can be blocked; fall through to manual selection.
+			// Clipboard API can be blocked; fall back to manual selection.
 		}
 		linkInput?.focus();
 		linkInput?.select();
-		button.setAttribute('aria-label', 'Tautan dipilih. Tekan Ctrl+C untuk menyalin.');
 	}
-
 </script>
 
-<div class="guests-page">
-	<header class="page-header">
-		<div>
-			<p class="eyebrow">Tamu</p>
-			<h1>Daftar tamu</h1>
-			<p class="lead">Buat tautan personal, pantau RSVP, dan moderasi ucapan.</p>
+<div class="space-y-6 min-w-0">
+	<header class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+		<div class="space-y-1 min-w-0">
+			<p class="section-eyebrow text-primary">Tamu</p>
+			<h1 class="text-3xl font-bold font-display italic">Daftar tamu</h1>
+			<p class="text-base-content/70">Buat tautan personal, pantau RSVP, dan moderasi ucapan.</p>
 		</div>
-	</header>
-
-	<section class="summary card" aria-label="Ringkasan RSVP">
-		<h2>Ringkasan RSVP</h2>
-		<dl class="summary-grid">
-			<div><dt>Total tamu</dt><dd data-testid="total-guests">{data.summary.totalGuests}</dd></div>
-			<div><dt>Hadir</dt><dd data-testid="attending-guests">{data.summary.attendingGuests}</dd></div>
-			<div><dt>Jumlah hadir</dt><dd data-testid="attending-count">{data.summary.attendingCount}</dd></div>
-			<div><dt>Tidak hadir</dt><dd data-testid="not-attending-guests">{data.summary.notAttendingGuests}</dd></div>
-			<div><dt>Belum menjawab</dt><dd data-testid="unanswered-guests">{data.summary.unansweredGuests}</dd></div>
-		</dl>
-	</section>
-
-	{#if form?.message}
-		<section class="notice card" role="status" aria-live="polite">
-			<p class="notice-text">{form.message}</p>
-			{#if form.personalLink}
-				<label class="link-label" for="personal-link">Tautan personal tamu</label>
-				<div class="copy-row">
-					<input class="input" id="personal-link" bind:this={linkInput} readonly value={form.personalLink} />
-					<button class="btn secondary" type="button" onclick={copyLink}>{copied ? 'Tersalin' : 'Salin tautan'}</button>
-				</div>
-				<p class="hint" aria-live="polite">{copied ? 'Tautan tersalin ke papan klip.' : 'Jika tombol salin tidak bekerja, pilih teks lalu salin manual.'}</p>
-			{/if}
-		</section>
-	{/if}
-
-	<section class="card" aria-labelledby="add-guest-heading">
-		<h2 id="add-guest-heading">Tambah tamu</h2>
-		<form class="guest-form" method="POST" action="?/create">
-			<label>Undangan
-				<select class="select" name="invitationId" required>
+		<div class="flex flex-wrap items-center gap-3">
+			<form method="GET" class="flex items-center gap-2 min-w-0">
+				<label class="sr-only" for="invitation-selector">Pilih undangan</label>
+				<select
+					id="invitation-selector"
+					name="invitation"
+					class="select select-bordered select-sm max-w-52"
+					onchange={(event) => event.currentTarget.form?.requestSubmit()}
+				>
 					{#each data.invitations as invitation (invitation.id)}
 						<option value={invitation.id} selected={invitation.id === data.selectedId}>{invitation.title}</option>
 					{/each}
 				</select>
-			</label>
-			<label>Nama tamu<input class="input" name="displayName" minlength="1" maxlength="160" required /></label>
-			<label>Maksimal hadir<input class="input" type="number" name="maxAttendees" min="1" max="20" value="1" required /></label>
-			<button class="btn primary" type="submit">Tambah tamu</button>
-		</form>
+			</form>
+			<Button variant="primary" onclick={() => (createOpen = true)}>Tambah tamu</Button>
+		</div>
+	</header>
+
+	{#if form?.message && !form.personalLink}
+		<Alert tone={form.message.includes('tidak') || form.message.includes('diperlukan') ? 'warning' : 'success'}>
+			<p>{form.message}</p>
+		</Alert>
+	{/if}
+
+	<section aria-label="Ringkasan RSVP" class="grid gap-4 grid-cols-2 lg:grid-cols-5">
+		<div class="stat bg-base-100 border border-base-300 rounded-box shadow-sm p-4">
+			<div class="stat-title text-xs">Total tamu</div>
+			<div class="stat-value text-2xl" data-testid="total-guests">{data.summary.totalGuests}</div>
+		</div>
+		<div class="stat bg-base-100 border border-base-300 rounded-box shadow-sm p-4">
+			<div class="stat-title text-xs">Hadir</div>
+			<div class="stat-value text-2xl text-success" data-testid="attending-guests">{data.summary.attendingGuests}</div>
+		</div>
+		<div class="stat bg-base-100 border border-base-300 rounded-box shadow-sm p-4">
+			<div class="stat-title text-xs">Jumlah hadir</div>
+			<div class="stat-value text-2xl" data-testid="attending-count">{data.summary.attendingCount}</div>
+		</div>
+		<div class="stat bg-base-100 border border-base-300 rounded-box shadow-sm p-4">
+			<div class="stat-title text-xs">Tidak hadir</div>
+			<div class="stat-value text-2xl" data-testid="not-attending-guests">{data.summary.notAttendingGuests}</div>
+		</div>
+		<div class="stat bg-base-100 border border-base-300 rounded-box shadow-sm p-4">
+			<div class="stat-title text-xs">Belum menjawab</div>
+			<div class="stat-value text-2xl text-warning" data-testid="unanswered-guests">{data.summary.unansweredGuests}</div>
+		</div>
 	</section>
 
-	<section class="card table-card" aria-labelledby="guest-table-heading">
-		<h2 id="guest-table-heading">Tamu terdaftar</h2>
-		{#if data.guests.length}
-			<div class="table-wrap">
-				<table>
-					<thead>
-						<tr><th>Nama</th><th>Maksimal</th><th>Status</th><th>Aksi</th></tr>
-					</thead>
-					<tbody>
-						{#each data.guests as guest (guest.id)}
-							<tr>
-								<td class="cell-name">{guest.displayName}</td>
-								<td>{guest.maxAttendees}</td>
-								<td>
+	<section class="card bg-base-100 border border-base-300 shadow-sm" aria-labelledby="guest-table-heading">
+		<div class="card-body p-5 sm:p-6 gap-4">
+			<h2 id="guest-table-heading" class="card-title text-lg">Tamu terdaftar</h2>
+
+			{#if data.guests.length}
+				<!-- Desktop table -->
+				<div class="hidden md:block overflow-x-auto">
+					<table class="table table-zebra">
+						<thead>
+							<tr><th>Nama</th><th>Maksimal</th><th>Status</th><th class="text-right">Aksi</th></tr>
+						</thead>
+						<tbody>
+							{#each data.guests as guest (guest.id)}
+								<tr>
+									<td class="font-medium">{guest.displayName}</td>
+									<td>{guest.maxAttendees}</td>
+									<td>
+										{#if guest.revokedAt}
+											<Badge tone="danger">Dicabut</Badge>
+										{:else if guest.attending !== null}
+											<Badge tone={guest.attending ? 'success' : 'neutral'}>
+												{guest.attending ? 'Hadir' : 'Tidak hadir'} ({guest.attendeeCount})
+											</Badge>
+										{:else}
+											<Badge tone="neutral">Menunggu RSVP</Badge>
+										{/if}
+									</td>
+									<td>
+										<div class="flex justify-end gap-2 flex-wrap">
+											{#if !guest.revokedAt}
+												<Button variant="ghost" size="sm" onclick={() => (revokeTarget = { id: guest.id, name: guest.displayName })}>
+													Cabut tautan
+												</Button>
+											{/if}
+											<Button variant="ghost" size="sm" onclick={() => (regenerateTarget = { id: guest.id, name: guest.displayName })}>
+												Buat tautan baru
+											</Button>
+										</div>
+									</td>
+								</tr>
+							{/each}
+						</tbody>
+					</table>
+				</div>
+
+				<!-- Mobile list -->
+				<ul class="md:hidden space-y-3">
+					{#each data.guests as guest (guest.id)}
+						<li class="card bg-base-200 border border-base-300">
+							<div class="card-body p-4 gap-3">
+								<div class="flex items-start justify-between gap-3">
+									<strong class="min-w-0 break-words">{guest.displayName}</strong>
 									{#if guest.revokedAt}
 										<Badge tone="danger">Dicabut</Badge>
 									{:else if guest.attending !== null}
@@ -102,145 +153,149 @@
 									{:else}
 										<Badge tone="neutral">Menunggu RSVP</Badge>
 									{/if}
-								</td>
-								<td class="actions">
+								</div>
+								<p class="text-sm text-base-content/60">Maksimal {guest.maxAttendees} orang</p>
+								<div class="flex flex-wrap gap-2">
 									{#if !guest.revokedAt}
-										{#if confirmRevoke === guest.id}
-											<form method="POST" action="?/revoke" class="confirm-row">
-												<input type="hidden" name="guestId" value={guest.id} />
-												<span class="confirm-text">Cabut tautan tamu ini?</span>
-												<button class="btn danger" type="submit">Ya, cabut</button>
-												<button class="btn ghost" type="button" onclick={() => (confirmRevoke = null)}>Batal</button>
-											</form>
-										{:else}
-											<button class="btn ghost" type="button" onclick={() => (confirmRevoke = guest.id)}>Cabut tautan</button>
-										{/if}
+										<Button variant="ghost" size="sm" onclick={() => (revokeTarget = { id: guest.id, name: guest.displayName })}>
+											Cabut tautan
+										</Button>
 									{/if}
-									<form method="POST" action="?/regenerate" class="confirm-row">
-										<input type="hidden" name="guestId" value={guest.id} />
-										<label class="inline">
-											<input type="checkbox" name="confirmRegenerate" value="yes" required />
-											Tautan lama tidak berlaku
-										</label>
-										<button class="btn ghost" type="submit">Buat tautan baru</button>
-									</form>
-								</td>
-							</tr>
-						{/each}
-					</tbody>
-				</table>
-			</div>
-		{:else}
-			<p class="hint">Belum ada tamu pada undangan ini.</p>
-		{/if}
+									<Button variant="ghost" size="sm" onclick={() => (regenerateTarget = { id: guest.id, name: guest.displayName })}>
+										Buat tautan baru
+									</Button>
+								</div>
+							</div>
+						</li>
+					{/each}
+				</ul>
+			{:else}
+				<EmptyState
+					title="Belum ada tamu"
+					description="Tambahkan tamu untuk membuat tautan personal dan memantau RSVP mereka."
+				>
+					{#snippet action()}
+						<Button variant="primary" onclick={() => (createOpen = true)}>Tambah tamu</Button>
+					{/snippet}
+				</EmptyState>
+			{/if}
+		</div>
 	</section>
 
-	<section class="card" aria-labelledby="wishes-heading">
-		<div class="section-head">
-			<h2 id="wishes-heading">Ucapan</h2>
-			<form method="GET" class="filter">
-				<input type="hidden" name="invitation" value={data.selectedId} />
-				<label>Status
-					<select class="select" name="wishStatus">
-						<option value="" selected={data.wishStatus === ''}>Semua</option>
-						<option value="pending" selected={data.wishStatus === 'pending'}>Menunggu</option>
-						<option value="approved" selected={data.wishStatus === 'approved'}>Disetujui</option>
-						<option value="rejected" selected={data.wishStatus === 'rejected'}>Ditolak</option>
-					</select>
-				</label>
-				<button class="btn secondary" type="submit">Tampilkan</button>
-			</form>
-		</div>
+	<section class="card bg-base-100 border border-base-300 shadow-sm" aria-labelledby="wishes-heading">
+		<div class="card-body p-5 sm:p-6 gap-4">
+			<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+				<h2 id="wishes-heading" class="card-title text-lg">Ucapan</h2>
+				<form method="GET" class="flex items-end gap-2">
+					<input type="hidden" name="invitation" value={data.selectedId} />
+					<div class="form-control">
+						<label class="label pb-1" for="wish-status"><span class="label-text text-xs">Status</span></label>
+						<select id="wish-status" class="select select-bordered select-sm" name="wishStatus">
+							<option value="" selected={data.wishStatus === ''}>Semua</option>
+							<option value="pending" selected={data.wishStatus === 'pending'}>Menunggu</option>
+							<option value="approved" selected={data.wishStatus === 'approved'}>Disetujui</option>
+							<option value="rejected" selected={data.wishStatus === 'rejected'}>Ditolak</option>
+						</select>
+					</div>
+					<Button type="submit" variant="outline" size="sm">Tampilkan</Button>
+				</form>
+			</div>
 
-		{#each data.wishes as wish (wish.id)}
-			<article class="wish" data-wish-id={wish.id}>
-				<p class="wish-head">
-					<strong>{wish.displayName}</strong>
-					<Badge tone={wish.status === 'approved' ? 'success' : wish.status === 'rejected' ? 'danger' : 'warning'}>
-						{wish.status === 'pending' ? 'Menunggu' : wish.status === 'approved' ? 'Disetujui' : 'Ditolak'}
-					</Badge>
-				</p>
-				<p class="wish-body">{wish.body}</p>
-				<div class="actions">
-					<form method="POST" action="?/moderate">
-						<input type="hidden" name="wishId" value={wish.id} />
-						<button class="btn secondary" name="decision" value="approved" type="submit">Setujui</button>
-					</form>
-					<form method="POST" action="?/moderate">
-						<input type="hidden" name="wishId" value={wish.id} />
-						<button class="btn ghost" name="decision" value="rejected" type="submit">Tolak</button>
-					</form>
-				</div>
-			</article>
-		{:else}
-			<p class="hint">Tidak ada ucapan.</p>
-		{/each}
+			{#each data.wishes as wish (wish.id)}
+				<article class="border-t border-base-300 pt-4 first:border-t-0 first:pt-0" data-wish-id={wish.id}>
+					<p class="flex items-center gap-2 mb-2">
+						<strong>{wish.displayName}</strong>
+						<Badge tone={wish.status === 'approved' ? 'success' : wish.status === 'rejected' ? 'danger' : 'warning'}>
+							{wish.status === 'pending' ? 'Menunggu' : wish.status === 'approved' ? 'Disetujui' : 'Ditolak'}
+						</Badge>
+					</p>
+					<p class="text-sm mb-3 break-words">{wish.body}</p>
+					<div class="flex gap-2 flex-wrap">
+						<form method="POST" action="?/moderate">
+							<input type="hidden" name="wishId" value={wish.id} />
+							<Button type="submit" variant="outline" size="sm" name="decision" value="approved">Setujui</Button>
+						</form>
+						<form method="POST" action="?/moderate">
+							<input type="hidden" name="wishId" value={wish.id} />
+							<Button type="submit" variant="ghost" size="sm" name="decision" value="rejected">Tolak</Button>
+						</form>
+					</div>
+				</article>
+			{:else}
+				<p class="text-sm text-base-content/60">Tidak ada ucapan.</p>
+			{/each}
+		</div>
 	</section>
 </div>
 
-<style>
-	.guests-page { display: grid; gap: var(--space-24); }
-	.page-header { display: flex; justify-content: space-between; align-items: end; gap: var(--space-24); flex-wrap: wrap; }
-	.eyebrow { letter-spacing: 0.14em; font-size: 0.75rem; color: var(--color-accent); font-weight: 600; text-transform: uppercase; margin: 0; }
-	h1 { font: italic 600 clamp(1.75rem, 4vw, 2.75rem)/1.15 var(--font-heading); margin: var(--space-8) 0; }
-	.lead { color: var(--color-muted); margin: 0; }
-	h2 { font: 600 1.25rem var(--font-heading); margin: 0 0 var(--space-16); }
+<!-- Create guest modal -->
+<Dialog open={createOpen} title="Tambah tamu" onclose={() => (createOpen = false)}>
+	<form method="POST" action="?/create" class="space-y-4">
+		<div class="form-control w-full">
+			<label class="label" for="create-invitation"><span class="label-text">Undangan</span></label>
+			<select id="create-invitation" class="select select-bordered w-full" name="invitationId" required>
+				{#each data.invitations as invitation (invitation.id)}
+					<option value={invitation.id} selected={invitation.id === data.selectedId}>{invitation.title}</option>
+				{/each}
+			</select>
+		</div>
+		<div class="form-control w-full">
+			<label class="label" for="guest-name"><span class="label-text">Nama tamu</span></label>
+			<input id="guest-name" class="input input-bordered w-full" name="displayName" minlength="1" maxlength="160" required />
+		</div>
+		<div class="form-control w-full">
+			<label class="label" for="guest-max"><span class="label-text">Maksimal hadir</span></label>
+			<input id="guest-max" class="input input-bordered w-full" type="number" name="maxAttendees" min="1" max="20" value="1" required />
+		</div>
+		<div class="modal-action">
+			<Button variant="ghost" onclick={() => (createOpen = false)}>Batal</Button>
+			<Button type="submit" variant="primary">Tambah tamu</Button>
+		</div>
+	</form>
+</Dialog>
 
-	.card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-24); min-width: 0; }
+<!-- Revoke confirmation modal -->
+<Dialog open={Boolean(revokeTarget)} title="Cabut tautan tamu?" onclose={() => (revokeTarget = null)}>
+	<p class="text-sm text-base-content/70">
+		Tautan personal untuk <strong>{revokeTarget?.name ?? ''}</strong> tidak lagi dapat membuka RSVP.
+	</p>
+	<form method="POST" action="?/revoke" class="flex justify-end gap-2 pt-2">
+		<input type="hidden" name="guestId" value={revokeTarget?.id ?? ''} />
+		<Button variant="ghost" onclick={() => (revokeTarget = null)}>Batal</Button>
+		<Button type="submit" variant="danger">Ya, cabut</Button>
+	</form>
+</Dialog>
 
-	.summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: var(--space-16); margin: 0; }
-	.summary-grid div { padding: var(--space-12); background: #FBF7F1; border-radius: var(--radius-sm); }
-	.summary-grid dt { font-size: 0.8125rem; color: var(--color-muted); }
-	.summary-grid dd { margin: var(--space-4) 0 0; font: 600 1.5rem var(--font-heading); }
+<!-- Regenerate confirmation modal -->
+<Dialog open={Boolean(regenerateTarget)} title="Buat tautan baru?" onclose={() => (regenerateTarget = null)}>
+	<form method="POST" action="?/regenerate" class="space-y-4">
+		<input type="hidden" name="guestId" value={regenerateTarget?.id ?? ''} />
+		<p class="text-sm text-base-content/70">
+			Tautan lama untuk <strong>{regenerateTarget?.name ?? ''}</strong> akan berhenti berfungsi.
+		</p>
+		<label class="label cursor-pointer gap-2 justify-start" for="confirm-regenerate">
+			<input id="confirm-regenerate" type="checkbox" name="confirmRegenerate" value="yes" required class="checkbox checkbox-primary checkbox-sm" />
+			<span class="label-text">Tautan lama tidak berlaku</span>
+		</label>
+		<div class="flex justify-end gap-2">
+			<Button variant="ghost" onclick={() => (regenerateTarget = null)}>Batal</Button>
+			<Button type="submit" variant="primary">Buat tautan baru</Button>
+		</div>
+	</form>
+</Dialog>
 
-	.notice { border-color: #DCEEE2; background: var(--color-green-light); }
-	.notice-text { margin: 0 0 var(--space-12); color: var(--color-green); font-size: 0.9375rem; }
-	.link-label { display: block; font-size: 0.8125rem; color: var(--color-muted); margin-bottom: var(--space-4); }
-	.copy-row { display: flex; gap: var(--space-8); flex-wrap: wrap; }
-	.copy-row .input { flex: 1; min-width: 220px; }
-	.hint { font-size: 0.8125rem; color: var(--color-muted); margin: var(--space-8) 0 0; }
-
-	.guest-form { display: grid; grid-template-columns: 1.4fr 1.6fr 0.8fr auto; gap: var(--space-12); align-items: end; }
-	.guest-form label { display: block; font-size: 0.875rem; color: var(--color-muted); }
-
-	.table-wrap { overflow-x: auto; max-width: 100%; }
-	table { width: 100%; border-collapse: collapse; min-width: 640px; }
-	th, td { padding: var(--space-12); border-bottom: 1px solid var(--color-border); text-align: left; vertical-align: top; font-size: 0.9375rem; }
-	th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-muted); }
-	.cell-name { font-weight: 500; }
-	.actions { display: flex; gap: var(--space-8); flex-wrap: wrap; align-items: center; }
-	.confirm-row { display: flex; gap: var(--space-8); align-items: center; flex-wrap: wrap; }
-	.confirm-text { font-size: 0.8125rem; color: var(--color-danger); }
-	label.inline { display: flex; align-items: center; gap: var(--space-4); font-size: 0.8125rem; margin: 0; }
-	label.inline input[type='checkbox'] { width: 16px; height: 16px; margin: 0; }
-
-	.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-8); box-sizing: border-box; border-radius: var(--radius-sm); border: 1px solid transparent; padding: 10px 16px; font: 500 0.9375rem var(--font-body); cursor: pointer; text-decoration: none; transition: background var(--transition-fast), border-color var(--transition-fast); }
-	.btn:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
-	.btn.primary { background: var(--color-accent); color: #fff; }
-	.btn.primary:hover { background: var(--color-accent-hover); }
-	.btn.secondary { background: var(--color-surface); color: var(--color-ink); border-color: var(--color-border); }
-	.btn.secondary:hover { border-color: var(--color-border-hover); }
-	.btn.ghost { background: transparent; color: var(--color-muted); border-color: transparent; padding: 8px 10px; font-size: 0.875rem; }
-	.btn.ghost:hover { background: rgba(62, 52, 43, 0.06); color: var(--color-ink); }
-	.btn.danger { background: var(--color-danger); color: #fff; }
-
-	.input, .select { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-surface); color: var(--color-ink); font: 1rem var(--font-body); }
-	.input:focus-visible, .select:focus-visible { outline: var(--focus-ring); border-color: var(--color-accent); }
-	label { display: block; font-size: 0.875rem; color: var(--color-muted); }
-
-	.section-head { display: flex; justify-content: space-between; align-items: end; gap: var(--space-16); flex-wrap: wrap; margin-bottom: var(--space-16); }
-	.section-head h2 { margin: 0; }
-	.filter { display: flex; gap: var(--space-8); align-items: end; flex-wrap: wrap; }
-	.filter .select { min-width: 140px; }
-
-	.wish { padding: var(--space-16) 0; border-top: 1px solid var(--color-border); }
-	.wish:first-of-type { border-top: 0; }
-	.wish-head { display: flex; align-items: center; gap: var(--space-8); margin: 0 0 var(--space-8); }
-	.wish-body { margin: 0 0 var(--space-12); font-size: 0.9375rem; }
-
-	@media (max-width: 780px) {
-		.guest-form { grid-template-columns: 1fr; }
-		.guest-form :global(.btn), .guest-form .btn { width: 100%; }
-		.section-head { flex-direction: column; align-items: stretch; }
-	}
-</style>
+<!-- Personal link modal (shown once) -->
+<Dialog open={linkDialogOpen} title="Tautan personal tamu" onclose={() => (linkDialogOpen = false)}>
+	<Alert tone="success">{form?.message}</Alert>
+	<div class="form-control w-full">
+		<label class="label" for="personal-link"><span class="label-text">Tautan personal</span></label>
+		<input class="input input-bordered w-full" id="personal-link" bind:this={linkInput} readonly value={form?.personalLink ?? ''} />
+	</div>
+	<p class="text-xs text-base-content/60" aria-live="polite">
+		{copied ? 'Tautan tersalin ke papan klip.' : 'Jika tombol salin tidak bekerja, pilih teks lalu salin manual.'}
+	</p>
+	<div class="modal-action">
+		<Button variant="outline" onclick={copyLink}>{copied ? 'Tersalin' : 'Salin tautan'}</Button>
+		<Button variant="primary" onclick={() => (linkDialogOpen = false)}>Selesai</Button>
+	</div>
+</Dialog>

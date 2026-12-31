@@ -1,38 +1,47 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  let { open = false, title, onclose, children }: {
+  let { open = false, title, onclose, children, actions }: {
     open?: boolean;
     title: string;
     onclose?: () => void;
     children: Snippet;
+    actions?: Snippet;
   } = $props();
+
+  const titleId = $derived('dialog-title-' + Math.random().toString(36).slice(2, 8));
 </script>
 
 {#if open}
-  <div class="dialog-backdrop" role="presentation" onclick={onclose} onkeydown={(event) => { if (event.key === 'Escape') onclose?.(); }}>
-    <div class="dialog" role="dialog" aria-modal="true" aria-label={title} tabindex="-1" onclick={(e) => e.stopPropagation()} onkeydown={(e) => e.stopPropagation()}>
-      <header>
-        <h2>{title}</h2>
-        {#if onclose}<button class="close" onclick={onclose} aria-label="Tutup dialog">×</button>{/if}
+  <div
+    class="modal modal-open modal-bottom sm:modal-middle"
+    role="presentation"
+    onclick={(event) => { if (event.target === event.currentTarget) onclose?.(); }}
+    onkeydown={(event) => { if (event.key === 'Escape') onclose?.(); }}
+  >
+    <div
+      class="modal-box max-w-md"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={titleId}
+      tabindex="-1"
+      onclick={(e) => e.stopPropagation()}
+      onkeydown={(e) => e.stopPropagation()}
+    >
+      <header class="flex items-start justify-between gap-4 mb-4">
+        <h2 id={titleId} class="text-lg font-semibold">{title}</h2>
+        {#if onclose}
+          <button
+            type="button"
+            class="btn btn-ghost btn-sm btn-circle shrink-0"
+            onclick={onclose}
+            aria-label="Tutup dialog"
+          >×</button>
+        {/if}
       </header>
-      {@render children()}
+      <div class="space-y-4">{@render children()}</div>
+      {#if actions}
+        <div class="modal-action">{@render actions()}</div>
+      {/if}
     </div>
   </div>
 {/if}
-
-<style>
-  .dialog-backdrop {
-    position: fixed; inset: 0; background: rgba(62, 52, 43, 0.45);
-    display: flex; align-items: center; justify-content: center; padding: var(--space-16);
-    z-index: 100;
-  }
-  .dialog {
-    background: var(--color-surface); border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg); box-shadow: var(--shadow-md);
-    max-width: 480px; width: 100%; padding: var(--space-24);
-  }
-  header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-16); }
-  h2 { font: 600 1.25rem/1.3 var(--font-heading); margin: 0; }
-  .close { background: none; border: 0; font-size: 1.5rem; cursor: pointer; color: var(--color-muted); padding: 0; line-height: 1; }
-  .close:focus-visible { outline: var(--focus-ring); outline-offset: 2px; border-radius: 2px; }
-</style>

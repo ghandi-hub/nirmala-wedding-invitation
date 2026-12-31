@@ -23,14 +23,27 @@ async function login(page: import('@playwright/test').Page, email: string) {
 	await expect(page).toHaveURL(/\/dashboard\/?$/);
 }
 
+
+async function openCreateDialog(page: import('@playwright/test').Page) {
+	// Tombol hanya bereaksi setelah hidrasi; ulangi klik sampai modal terbuka.
+	await expect(async () => {
+		const box = page.locator('.modal-box');
+		if (await box.count()) return;
+		await page.getByRole('button', { name: 'Tambah tamu', exact: true }).first().click();
+		await expect(box).toBeVisible({ timeout: 1500 });
+	}).toPass({ timeout: 15000 });
+}
+
 test('create guest shows personal link once, revoke and regenerate rotate access', async ({ page, browser }) => {
 	await login(page, 'admin-a@example.invalid');
 	await page.goto('/dashboard/guests');
 
 	const name = 'Tamu E2E ' + Date.now();
-	await page.getByLabel('Nama tamu').fill(name);
-	await page.getByLabel('Maksimal hadir').fill('2');
-	await page.getByRole('button', { name: 'Tambah tamu' }).click();
+	await openCreateDialog(page);
+	const createDialog = page.locator('.modal-box');
+	await createDialog.locator('input[id="guest-name"]').fill(name);
+	await createDialog.locator('#guest-max').fill('2');
+	await createDialog.getByRole('button', { name: 'Tambah tamu', exact: true }).click();
 
 	await expect(page.getByText('Tamu dibuat')).toBeVisible();
 	const linkInput = page.locator('#personal-link');
@@ -49,7 +62,7 @@ test('create guest shows personal link once, revoke and regenerate rotate access
 	const htmlAfterReload = await page.content();
 	expect(htmlAfterReload).not.toContain(firstLink.split('?guest=')[1]);
 	// Row present with active status
-	const createdRow = page.getByRole('row', { name: new RegExp(name) });
+	const createdRow = page.locator('.table tbody tr').filter({ hasText: name });
 	await expect(createdRow).toContainText('Menunggu RSVP');
 
 	// Guest link works: open in fresh context, RSVP form accepts the guest
@@ -61,18 +74,21 @@ test('create guest shows personal link once, revoke and regenerate rotate access
 	await guestContext.close();
 
 	// Revoke: row flips to Dicabut, old link no longer grants guest access
-	const row = page.getByRole('row', { name: new RegExp(name) });
+	const row = page.locator('.table tbody tr').filter({ hasText: name });
 	await row.getByRole('button', { name: 'Cabut tautan' }).click();
-	await row.getByRole('button', { name: 'Ya, cabut' }).click();
+	await page.locator('.modal-box').getByRole('button', { name: 'Ya, cabut' }).click();
 	await expect(page.getByText('Tautan tamu dicabut')).toBeVisible();
-	await expect(page.getByRole('row', { name: new RegExp(name) }).getByText('Dicabut')).toBeVisible();
+	await expect(page.locator('.table tbody tr').filter({ hasText: name }).getByText('Dicabut')).toBeVisible();
 
-	const guestId = (await (async () => {
-		const res = await page.request.get('/dashboard/guests?invitation=' + invitationId);
-		const body = await res.text();
-		const match = body.match(/name="guestId" value="([0-9a-f-]{36})"/);
-		return match?.[1] ?? '';
-	})());
+	const guestId = await (async () => {
+		const pool = new pg.Pool({ connectionString: process.env.TEST_DATABASE_URL, max: 1 });
+		try {
+			const [row2] = (await pool.query('SELECT id FROM guests WHERE invitation_id = $1 AND display_name = $2', [invitationId, name])).rows;
+			return row2?.id ?? '';
+		} finally {
+			await pool.end();
+		}
+	})();
 	expect(guestId).not.toBe('');
 	const revokedContext = await browser.newContext();
 	const revokedPage = await revokedContext.newPage();
@@ -88,9 +104,11 @@ test('create guest shows personal link once, revoke and regenerate rotate access
 	const noConfirm = await page.request.post('/dashboard/guests?/regenerate', { form: { guestId } });
 	expect(await noConfirm.text()).toContain('Konfirmasi pembuatan tautan baru diperlukan');
 
-	const regenRow = page.getByRole('row', { name: new RegExp(name) });
-	await regenRow.getByLabel('Tautan lama tidak berlaku').check();
+	const regenRow = page.locator('.table tbody tr').filter({ hasText: name });
 	await regenRow.getByRole('button', { name: 'Buat tautan baru' }).click();
+	const regenDialog = page.locator('.modal-box');
+	await regenDialog.locator('#confirm-regenerate').check();
+	await regenDialog.getByRole('button', { name: 'Buat tautan baru' }).click();
 	await expect(page.getByText('Tautan baru dibuat')).toBeVisible();
 	const secondLink = await page.locator('#personal-link').inputValue();
 	expect(secondLink).not.toBe(firstLink);
@@ -115,8 +133,10 @@ test('cross-workspace guest access is blocked', async ({ page, browser }) => {
 	await login(page, 'admin-a@example.invalid');
 	await page.goto('/dashboard/guests');
 	const name = 'Tamu E2E lintas ' + Date.now();
-	await page.getByLabel('Nama tamu').fill(name);
-	await page.getByRole('button', { name: 'Tambah tamu' }).click();
+	await openCreateDialog(page);
+	const createDialog = page.locator('.modal-box');
+	await createDialog.locator('#guest-name').fill(name);
+	await createDialog.getByRole('button', { name: 'Tambah tamu', exact: true }).click();
 	await expect(page.locator('#personal-link')).toBeVisible();
 	await page.reload();
 

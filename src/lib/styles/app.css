@@ -1,0 +1,178 @@
+/* Entry stylesheet untuk halaman non-undangan (catalog, login, dashboard).
+   Preflight Tailwind sengaja TIDAK di-import: reset global itu akan mengubah
+   tampilan undangan publik Art Sunda. Yang dipakai hanya layer theme,
+   utilities, dan komponen daisyUI.
+
+   Sumber utility dibatasi ke folder halaman non-undangan dan komponen UI
+   bersama ($lib/themes/art-sunda tidak di-scan), jadi tidak ada utility baru
+   yang bisa mengenai undangan publik. */
+
+@import 'tailwindcss/theme' layer(theme);
+@import 'tailwindcss/utilities' layer(utilities);
+
+/* Font stack dipakai lewat utility font-sans / font-display. Tanpa preflight,
+   font default body tetap Times New Roman, jadi font di-set eksplisit pada
+   .ui-app di layer base. */
+@theme {
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
+  --font-display: 'Playfair Display', Georgia, serif;
+}
+
+@source '../../routes';
+@source '../components';
+
+@plugin 'daisyui' {
+  themes: false;
+}
+
+@plugin 'daisyui/theme' {
+  name: 'kembang';
+  default: true;
+  prefersdark: false;
+  color-scheme: light;
+
+  /* Netral hangat: ivory/cream surface, coklat gelap untuk teks. */
+  --color-base-100: oklch(98.6% 0.009 78);
+  --color-base-200: oklch(95.8% 0.016 76);
+  --color-base-300: oklch(91.5% 0.021 74);
+  --color-base-content: oklch(28% 0.021 62);
+
+  /* Aksen terracotta, secondary sage hangat, accent gold. */
+  --color-primary: oklch(52% 0.115 45);
+  --color-primary-content: oklch(98.5% 0.012 78);
+  --color-secondary: oklch(48% 0.055 145);
+  --color-secondary-content: oklch(97.5% 0.015 145);
+  --color-accent: oklch(70% 0.09 78);
+  --color-accent-content: oklch(24% 0.03 70);
+
+  --color-neutral: oklch(34% 0.018 62);
+  --color-neutral-content: oklch(96% 0.012 78);
+
+  --color-info: oklch(55% 0.1 240);
+  --color-info-content: oklch(98% 0.01 240);
+  --color-success: oklch(52% 0.09 150);
+  --color-success-content: oklch(98% 0.015 150);
+  --color-warning: oklch(68% 0.13 80);
+  --color-warning-content: oklch(26% 0.05 75);
+  --color-error: oklch(48% 0.15 27);
+  --color-error-content: oklch(98% 0.01 27);
+
+  --radius-box: 0.75rem;
+  --radius-btn: 0.5rem;
+  --radius-badge: 0.375rem;
+  --radius-field: 0.5rem;
+  --radius-selector: 0.5rem;
+
+  --size-field: 0.25rem;
+  --size-selector: 0.25rem;
+  --border: 1px;
+  --depth: 1;
+  --noise: 0;
+
+  --animation-btn: 0.18s;
+  --animation-input: 0.16s;
+  --btn-focus-scale: 0.99;
+}
+
+@layer base {
+  /* Pengganti preflight yang di-scope: hanya elemen di dalam root UI rework
+     (.ui-app pada home, login, dashboard). Undangan publik Art Sunda tidak
+     memakai class ini sehingga reset tidak menyentuhnya. */
+  .ui-app,
+  .ui-app *,
+  .ui-app *::before,
+  .ui-app *::after {
+    box-sizing: border-box;
+  }
+
+  /* Tipografi dasar untuk area UI rework. Tanpa preflight, font dan warna
+     teks tetap memakai default browser (Times New Roman, hitam). */
+  .ui-app {
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--color-base-content);
+    background-color: var(--color-base-100);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Body di halaman rework (ui-app) harus terima font. Selector :has dipakai
+     agar hanya berlaku bila dokumen memuat .ui-app; halaman undangan publik
+     Art Sunda tidak memilikinya sehingga tidak tersentuh. */
+  body:has(.ui-app) {
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--color-base-content);
+    background-color: var(--color-base-100);
+  }
+
+  .ui-app h1,
+  .ui-app h2,
+  .ui-app h3 {
+    line-height: 1.2;
+  }
+
+  /* Reset link biru default browser, tapi nol spesifisitas supaya class
+     daisyUI (btn, menu, link, tab) tetap menang. */
+  :where(.ui-app) a {
+    color: inherit;
+    text-decoration: inherit;
+  }
+
+  /* Body margin default browser harus nol di area UI rework. Undangan publik
+     juga mengatur body margin sendiri (0), sehingga tidak terpengaruh. */
+  body {
+    margin: 0;
+  }
+
+  /* Focus ring konsisten untuk seluruh area UI rework. */
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  /* Motion ringkas, hormati preferensi pengguna. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* Satu container utama untuk home, catalog, dan dashboard. */
+  .app-container {
+    width: 100%;
+    max-width: 1200px;
+    margin-inline: auto;
+    padding-inline: 1rem;
+    box-sizing: border-box;
+  }
+
+  @media (min-width: 768px) {
+    .app-container {
+      padding-inline: 1.5rem;
+    }
+  }
+
+  /* Judul section editorial: satu gaya, tidak berbeda per halaman. */
+  .section-title {
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  /* Label kecil (eyebrow) di atas judul section. */
+  .section-eyebrow {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+}

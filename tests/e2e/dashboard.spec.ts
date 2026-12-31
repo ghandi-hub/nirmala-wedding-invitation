@@ -10,7 +10,8 @@ test('dashboard protects routes and supports fixture login', async ({ page }) =>
   await expect(page.getByText('Selamat datang')).toBeVisible();
   await page.getByRole('link', { name: 'Undangan', exact: true }).click();
   await expect(page).toHaveURL(/\/dashboard\/invitations$/);
-  await expect(page.getByText('Awan dan Embun')).toBeVisible();
-  await page.getByText('Awan dan Embun').click();
+  const row = page.locator('.table tbody tr').filter({ hasText: 'Awan dan Embun' });
+  await expect(row).toBeVisible();
+  await row.getByRole('link', { name: /Kelola/ }).click();
   await expect(page.getByText('EDITOR UNDANGAN')).toBeVisible();
 });

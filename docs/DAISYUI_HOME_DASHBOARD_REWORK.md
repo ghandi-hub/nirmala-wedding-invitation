@@ -128,3 +128,15 @@ pnpm build
 ```
 
 Update `TASKS.md` dan `docs/UI_UX_REWORK_BRIEF.md`. Buat commit kecil. Laporan harus berisi file berubah, keputusan theme daisyUI, screenshot viewport, command/test result, dan known deviations. Jangan deploy atau push remote.
+
+## Keputusan implementasi (Phase 5, selesai)
+
+- Theme: custom `kembang` (light only, `prefersdark: false`) di `src/lib/styles/app.css` lewat `@plugin 'daisyui/theme'`. Token memakai nama variabel daisyUI 5: `--color-*`, `--radius-*`, `--size-*`, `--border`, `--depth`, `--noise`. Palet: base ivory oklch, primary terracotta, secondary sage, accent gold.
+- Tanpa preflight global: `app.css` hanya import `tailwindcss/theme` diterapkan + `tailwindcss/utilities`. Reset ter-scope `.ui-app` (box-sizing, font, link) dan `body:has(.ui-app)` agar halaman undangan publik Art Sunda tidak tersentuh.
+- Bundle: CSS layout client `0.*.css` ~117,7 kB berisi daisyUI + utility; `Theme.*.css` Art Sunda tetap terpisah tanpa class daisyUI.
+- Guard runtime: `tests/e2e/daisyui-runtime.spec.ts` memeriksa token theme ter-resolve, computed style `.btn`/`.card`, response stylesheet, navbar/drawer, navigasi client-side, dan tidak ada link biru default.
+
+## Known deviations
+
+- Body tetap `Times New Roman` pada halaman undangan publik karena preflight global sengaja tidak dipakai untuk isolasi Art Sunda; theme Art Sunda mengatur font sendiri pada root thema.
+- `tests/e2e/media-upload.spec.ts` gagal di lingkungan ini karena MinIO di 127.0.0.1:9000 tidak berjalan (bukan kegagalan UI rework).
