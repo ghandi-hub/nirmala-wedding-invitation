@@ -20,7 +20,6 @@
   import MusicEditor from './sections/MusicEditor.svelte';
   import ThemeEditor from './sections/ThemeEditor.svelte';
   import PublishEditor from './sections/PublishEditor.svelte';
-  import WhatsAppShare from './WhatsAppShare.svelte';
 
   let { initial, invitationId, previewRevision, initialStatus, initialRevision, initialTracks }: {
     initial: StudioState; invitationId: string; previewRevision: number; initialStatus: InvitationStatus;
@@ -31,8 +30,6 @@
   let tracks = $state(untrack(() => structuredClone(initialTracks)));
   let revision = $state(untrack(() => initialRevision));
   let status = $state<InvitationStatus>(untrack(() => initialStatus));
-  let savedSlug = $state(untrack(() => initial.slug));
-  let savedNames = $state(untrack(() => [initial.content.couple.partner1.name, initial.content.couple.partner2.name]));
   let uploads = $state(0);
   let saving = $state(false);
   let saved = $state(false);
@@ -62,7 +59,7 @@
     'Kumpulkan momen yang ingin kalian bagikan.', 'Atur bagaimana tamu mengonfirmasi kehadiran.',
     'Sediakan ruang untuk doa dan ucapan dari orang terdekat.', 'Tambahkan informasi hadiah jika ingin menampilkannya.',
     'Pilih musik untuk menemani tamu membuka undangan.', 'Temukan tampilan yang paling sesuai dengan cerita kalian.',
-    'Periksa tautan, lalu bagikan undangan kalian.'
+    'Atur URL dan status publikasi undangan.'
   ];
   let index = $state(0);
   let pane = $state<HTMLElement>();
@@ -104,8 +101,6 @@
       const body = new FormData(); body.set('state', JSON.stringify(doc)); body.set('revision', String(revision));
       const result = await request('save_studio', body);
       revision = Number(result?.revision ?? revision);
-      savedSlug = doc.slug;
-      savedNames = [doc.content.couple.partner1.name, doc.content.couple.partner2.name];
       lastSaved = JSON.stringify(doc);
       saved = true;
     } catch (e) { error = e instanceof Error ? e.message : 'Gagal menyimpan.'; throw e; }
@@ -183,10 +178,6 @@
           {:else if active === 'theme'}<ThemeEditor bind:theme={doc.theme} content={doc.content} />
           {:else}
             <PublishEditor {invitationId} bind:slug={doc.slug} bind:status onSave={saveChanges} onPublishToggle={publishToggle} />
-            {#if status === 'published'}
-              <div class="mt-6"><WhatsAppShare slug={savedSlug} coupleName={savedNames.filter(Boolean).join(' & ')}
-                coupleFullName={[doc.content.couple.partner1.fullName, doc.content.couple.partner2.fullName].filter(Boolean).join(' & ')} /></div>
-            {/if}
           {/if}
         </fieldset>
         <div class="studio-step-nav">

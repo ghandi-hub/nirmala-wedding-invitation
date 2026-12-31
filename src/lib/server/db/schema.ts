@@ -363,6 +363,7 @@ export const guests = pgTable(
 		id: id(),
 		invitationId: invitationId(),
 		displayName: text('display_name').notNull(),
+		phone: text('phone'),
 		tokenHash: text('token_hash').notNull().unique(),
 		revokedAt: instant('revoked_at'),
 		maxAttendees: integer('max_attendees').notNull().default(1)

@@ -2,6 +2,7 @@ import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { and, eq, isNull } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { guests, invitations, memberships, users } from '../db/schema';
+import { normalizePhone } from '../../domain/whatsapp';
 
 const hash = (value: string) => createHash('sha256').update(value).digest('hex');
 const newToken = () => randomBytes(32).toString('base64url');
@@ -40,16 +41,18 @@ async function ownedInvitation(db: NodePgDatabase, userId: string, invitationId:
 }
 
 export async function createGuest(
-	db: NodePgDatabase, userId: string, invitationId: string, displayName: unknown, maxAttendees: unknown
+	db: NodePgDatabase, userId: string, invitationId: string, displayName: unknown, maxAttendees: unknown, phoneInput: unknown = ''
 ): Promise<GuestResult> {
 	const name = validName(displayName);
 	const count = validAttendees(maxAttendees);
+	const phone = typeof phoneInput === 'string' ? normalizePhone(phoneInput) : null;
+	if (phone === null) return { ok: false, status: 400, message: 'Nomor WhatsApp tidak valid.' };
 	if (!name || count === null) return invalidName;
 	const scope = await ownedInvitation(db, userId, invitationId);
 	if (!scope) return invitationMissing;
 	const token = newToken();
 	const guestId = randomUUID();
-	await db.insert(guests).values({ id: guestId, invitationId, displayName: name, tokenHash: hash(token), maxAttendees: count });
+	await db.insert(guests).values({ id: guestId, invitationId, displayName: name, phone: phone || null, tokenHash: hash(token), maxAttendees: count });
 	return { ok: true, token, slug: scope.slug, guestId };
 }
 
@@ -67,7 +70,9 @@ export async function revokeGuest(db: NodePgDatabase, userId: string, guestId: s
 	return { ok: true };
 }
 
-export async function regenerateGuest(db: NodePgDatabase, userId: string, guestId: string): Promise<GuestResult> {
+export async function regenerateGuest(db: NodePgDatabase, userId: string, guestId: string, phoneInput?: string): Promise<GuestResult> {
+	const phone = phoneInput === undefined ? undefined : normalizePhone(phoneInput);
+	if (phone === null) return { ok: false, status: 400, message: 'Nomor WhatsApp tidak valid.' };
 	const token = newToken();
 	return db.transaction(async (tx): Promise<GuestResult> => {
 		const [row] = await tx.select({ slug: invitations.slug })
@@ -80,7 +85,7 @@ export async function regenerateGuest(db: NodePgDatabase, userId: string, guestI
 			.for('update');
 		if (!row) return guestMissing;
 		// Rotating the hash kills the old link at once; a revoked guest becomes active again.
-		await tx.update(guests).set({ tokenHash: hash(token), revokedAt: null })
+		await tx.update(guests).set({ tokenHash: hash(token), revokedAt: null, ...(phone !== undefined ? { phone: phone || null } : {}) })
 			.where(eq(guests.id, guestId));
 		return { ok: true, token, slug: row.slug, guestId };
 	});

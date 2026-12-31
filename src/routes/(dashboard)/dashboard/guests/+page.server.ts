@@ -1,9 +1,10 @@
-import { fail } from '@sveltejs/kit';
+import { fail, redirect } from '@sveltejs/kit';
 import { and, desc, eq, isNull } from 'drizzle-orm';
 import { createGuest, regenerateGuest, revokeGuest } from '$lib/server/services/guests';
 import { listGuestRsvp, listWishes, moderateWish, rsvpSummary } from '$lib/server/services/moderation';
 import { getDatabase } from '$lib/server/db/client';
-import { guests, invitations, memberships } from '$lib/server/db/schema';
+import { guests, invitations, memberships, invitationPartners } from '$lib/server/db/schema';
+import { invitationMessage, whatsappLink } from '$lib/domain/whatsapp';
 import type { Actions, PageServerLoad } from './$types';
 
 function single(value: FormDataEntryValue | null, ...fallbacks: Array<string | null>) {
@@ -28,7 +29,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	const selected = owned.find((item) => item.id === requested) ?? owned[0];
 	const rows = selected
 		? await db.select({
-			id: guests.id, displayName: guests.displayName,
+			id: guests.id, displayName: guests.displayName, phone: guests.phone,
 			maxAttendees: guests.maxAttendees, revokedAt: guests.revokedAt
 		}).from(guests).where(eq(guests.invitationId, selected.id)).orderBy(desc(guests.id))
 		: [];
@@ -39,6 +40,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	const rsvpRows = selected ? await listGuestRsvp(db, userId, selected.id) : null;
 	const rsvpByGuest = new Map((rsvpRows ?? []).map((row) => [row.id, row]));
 	return {
+		localOrigin: ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname),
 		invitations: owned, selectedId: selected?.id,
 		summary: summary?.ok ? summary.summary : emptySummary,
 		wishes: wishList?.ok ? wishList.wishes : [],
@@ -55,16 +57,28 @@ function personalLink(url: URL, slug: string, token: string) {
 	return `${url.origin}/invitation/${encodeURIComponent(slug)}?guest=${encodeURIComponent(token)}`;
 }
 
+async function shareResult(url: URL, result: { guestId: string; slug: string; token: string }) {
+	const db = getDatabase();
+	const [guest] = await db.select({ name: guests.displayName, phone: guests.phone, invitationId: guests.invitationId, title: invitations.title })
+		.from(guests).innerJoin(invitations, eq(invitations.id, guests.invitationId)).where(eq(guests.id, result.guestId));
+	const partners = guest ? await db.select({ name: invitationPartners.displayName }).from(invitationPartners)
+		.where(eq(invitationPartners.invitationId, guest.invitationId)).orderBy(invitationPartners.position) : [];
+	return {
+		personalLink: personalLink(url, result.slug, result.token),
+		share: { name: guest?.name ?? '', phone: guest?.phone ?? '', coupleName: partners.map(p => p.name).join(' & ') || guest?.title || result.slug }
+	};
+}
+
 export const actions: Actions = {
 	create: async ({ request, locals, url }) => {
 		const form = await request.formData();
 		const result = await createGuest(getDatabase(), locals.user!.id,
 			single(form.get('invitationId'), url.searchParams.get('invitation')),
-			form.get('displayName'), form.get('maxAttendees') ?? 1);
+			form.get('displayName'), form.get('maxAttendees') ?? 1, form.get('phone') ?? '');
 		if (!result.ok) return fail(result.status, { message: result.message });
 		return {
 			message: 'Tamu dibuat. Simpan tautan personal berikut sekarang, tautan ini hanya ditampilkan sekali.',
-			personalLink: personalLink(url, result.slug, result.token)
+			...await shareResult(url, result)
 		};
 	},
 	revoke: async ({ request, locals }) => {
@@ -82,8 +96,21 @@ export const actions: Actions = {
 		if (!result.ok) return fail(result.status, { message: result.message });
 		return {
 			message: 'Tautan baru dibuat. Tautan lama tidak lagi berlaku. Simpan tautan berikut sekarang.',
-			personalLink: personalLink(url, result.slug, result.token)
+			...await shareResult(url, result)
 		};
+	},
+	share: async ({ request, locals, url }) => {
+		const form = await request.formData();
+		if (single(form.get('confirmRegenerate')) !== 'yes') {
+			return fail(400, { message: 'Konfirmasi diperlukan karena tautan lama akan dinonaktifkan.' });
+		}
+		const result = await regenerateGuest(getDatabase(), locals.user!.id, single(form.get('guestId')), single(form.get('phone')));
+		if (!result.ok) return fail(result.status, { message: result.message });
+		const details = await shareResult(url, result);
+		const destination = whatsappLink(details.share.phone,
+			invitationMessage(details.share.name, details.share.coupleName, details.personalLink));
+		if (!destination) return fail(400, { message: 'Nomor WhatsApp tidak valid.' });
+		redirect(303, destination);
 	},
 	moderate: async ({ request, locals }) => {
 		const form = await request.formData();

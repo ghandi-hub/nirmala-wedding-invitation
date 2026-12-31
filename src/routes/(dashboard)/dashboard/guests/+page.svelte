@@ -5,6 +5,9 @@
 	import Alert from '$lib/components/ui/Alert.svelte';
 	import Dialog from '$lib/components/ui/Dialog.svelte';
 	import EmptyState from '$lib/components/ui/EmptyState.svelte';
+	import ContactPicker from '$lib/components/ui/ContactPicker.svelte';
+	import { MessageCircle, Link2Off, RefreshCw } from '@lucide/svelte';
+	import { invitationMessage, normalizePhone, whatsappLink } from '$lib/domain/whatsapp';
 
 	let { data, form }: PageProps = $props();
 
@@ -14,11 +17,21 @@
 	let revokeTarget = $state<{ id: string; name: string } | null>(null);
 	let regenerateTarget = $state<{ id: string; name: string } | null>(null);
 	let linkDialogOpen = $state(false);
+	let createName = $state('');
+	let createPhone = $state('');
+	let shareTarget = $state<{ id: string; name: string } | null>(null);
+	let sharePhone = $state('');
+	let messagePhone = $state('');
 
 	const hasLink = $derived(Boolean(form?.personalLink));
 	$effect(() => {
-		if (hasLink) linkDialogOpen = true;
+		if (hasLink) {
+			linkDialogOpen = true;
+			messagePhone = form?.share?.phone ?? '';
+		}
 	});
+	const message = $derived(invitationMessage(form?.share?.name ?? '', form?.share?.coupleName ?? '', form?.personalLink ?? ''));
+	const whatsappUrl = $derived(whatsappLink(messagePhone, message));
 
 	async function copyLink() {
 		const value = form?.personalLink;
@@ -37,6 +50,34 @@
 		linkInput?.select();
 	}
 </script>
+
+{#snippet guestActions(guest: (typeof data.guests)[number])}
+	<div class="flex items-center gap-2">
+		{#if !guest.revokedAt}
+			<span class="tooltip tooltip-top" data-tip="Kirim via WhatsApp">
+			<button type="button" class="btn btn-sm btn-square btn-outline text-success"
+				aria-label={'Kirim via WhatsApp untuk ' + guest.displayName}
+				onclick={() => { shareTarget = { id: guest.id, name: guest.displayName }; sharePhone = guest.phone ?? ''; }}>
+				<MessageCircle size={18} aria-hidden="true" />
+			</button>
+			</span>
+			<span class="tooltip tooltip-top" data-tip="Cabut tautan personal">
+			<button type="button" class="btn btn-sm btn-square btn-ghost text-error"
+				aria-label={'Cabut tautan personal ' + guest.displayName}
+				onclick={() => (revokeTarget = { id: guest.id, name: guest.displayName })}>
+				<Link2Off size={18} aria-hidden="true" />
+			</button>
+			</span>
+		{/if}
+		<span class="tooltip tooltip-top" data-tip="Buat tautan personal baru">
+		<button type="button" class="btn btn-sm btn-square btn-ghost"
+			aria-label={'Buat tautan personal baru untuk ' + guest.displayName}
+			onclick={() => (regenerateTarget = { id: guest.id, name: guest.displayName })}>
+			<RefreshCw size={18} aria-hidden="true" />
+		</button>
+		</span>
+	</div>
+{/snippet}
 
 <div class="space-y-6 min-w-0">
 	<header class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
@@ -106,7 +147,9 @@
 						<tbody>
 							{#each data.guests as guest (guest.id)}
 								<tr>
-									<td class="font-medium">{guest.displayName}</td>
+									<td class="font-medium">{guest.displayName}
+										{#if guest.phone}<div class="text-xs font-normal text-base-content/65">{guest.phone}</div>{/if}
+									</td>
 									<td>{guest.maxAttendees}</td>
 									<td>
 										{#if guest.revokedAt}
@@ -120,16 +163,7 @@
 										{/if}
 									</td>
 									<td>
-										<div class="flex justify-end gap-2 flex-wrap">
-											{#if !guest.revokedAt}
-												<Button variant="ghost" size="sm" onclick={() => (revokeTarget = { id: guest.id, name: guest.displayName })}>
-													Cabut tautan
-												</Button>
-											{/if}
-											<Button variant="ghost" size="sm" onclick={() => (regenerateTarget = { id: guest.id, name: guest.displayName })}>
-												Buat tautan baru
-											</Button>
-										</div>
+										<div class="flex justify-end">{@render guestActions(guest)}</div>
 									</td>
 								</tr>
 							{/each}
@@ -155,16 +189,8 @@
 									{/if}
 								</div>
 								<p class="text-sm text-base-content/60">Maksimal {guest.maxAttendees} orang</p>
-								<div class="flex flex-wrap gap-2">
-									{#if !guest.revokedAt}
-										<Button variant="ghost" size="sm" onclick={() => (revokeTarget = { id: guest.id, name: guest.displayName })}>
-											Cabut tautan
-										</Button>
-									{/if}
-									<Button variant="ghost" size="sm" onclick={() => (regenerateTarget = { id: guest.id, name: guest.displayName })}>
-										Buat tautan baru
-									</Button>
-								</div>
+								{#if guest.phone}<p class="text-sm text-base-content/60">{guest.phone}</p>{/if}
+								{@render guestActions(guest)}
 							</div>
 						</li>
 					{/each}
@@ -241,7 +267,13 @@
 		</div>
 		<div class="form-control w-full">
 			<label class="label" for="guest-name"><span class="label-text">Nama tamu</span></label>
-			<input id="guest-name" class="input input-bordered w-full" name="displayName" minlength="1" maxlength="160" required />
+			<input id="guest-name" class="input input-bordered w-full" name="displayName" bind:value={createName} minlength="1" maxlength="160" required />
+		</div>
+		<div class="form-control w-full gap-2">
+			<label class="label" for="create-phone"><span class="label-text">Nomor WhatsApp (opsional)</span></label>
+			<input id="create-phone" class="input input-bordered w-full" name="phone" type="tel" inputmode="tel"
+				bind:value={createPhone} placeholder="08… atau +62…" aria-invalid={normalizePhone(createPhone) === null} />
+			<ContactPicker onpick={(name, phone) => { if (name) createName = name.slice(0, 160); createPhone = phone; }} />
 		</div>
 		<div class="form-control w-full">
 			<label class="label" for="guest-max"><span class="label-text">Maksimal hadir</span></label>
@@ -250,6 +282,32 @@
 		<div class="modal-action">
 			<Button variant="ghost" onclick={() => (createOpen = false)}>Batal</Button>
 			<Button type="submit" variant="primary">Tambah tamu</Button>
+		</div>
+	</form>
+</Dialog>
+
+<!-- Existing guest links contain a secret token stored only as a hash. -->
+<Dialog open={Boolean(shareTarget)} title="Siapkan WhatsApp" onclose={() => (shareTarget = null)}>
+	<form method="POST" action="?/share" class="space-y-4">
+		<input type="hidden" name="guestId" value={shareTarget?.id ?? ''} />
+		<p>Kirim undangan untuk <strong>{shareTarget?.name}</strong> melalui WhatsApp.</p>
+		<label class="form-control gap-2" for="share-phone">
+			<span class="label-text">Nomor WhatsApp (opsional)</span>
+			<input id="share-phone" name="phone" type="tel" inputmode="tel" class="input input-bordered w-full"
+				bind:value={sharePhone} placeholder="08… atau +62…" aria-invalid={normalizePhone(sharePhone) === null} />
+		</label>
+		<ContactPicker onpick={(_, phone) => (sharePhone = phone)} />
+		<div class="alert alert-warning text-sm">
+			Tautan personal baru akan dibuat. Tautan lama untuk tamu ini akan berhenti berlaku.
+		</div>
+		{#if data.localOrigin}<p class="text-sm text-warning">Tautan masih menggunakan localhost. Tamu memerlukan alamat aplikasi yang dapat diakses dari perangkat mereka.</p>{/if}
+		<label class="label justify-start gap-3 cursor-pointer">
+			<input type="checkbox" name="confirmRegenerate" value="yes" class="checkbox checkbox-sm" required />
+			<span class="label-text">Saya memahami tautan lama akan dinonaktifkan</span>
+		</label>
+		<div class="modal-action">
+			<Button variant="ghost" onclick={() => (shareTarget = null)}>Batal</Button>
+			<Button type="submit" variant="primary"><MessageCircle size={16} /> Buka WhatsApp</Button>
 		</div>
 	</form>
 </Dialog>
@@ -287,6 +345,7 @@
 <!-- Personal link modal (shown once) -->
 <Dialog open={linkDialogOpen} title="Tautan personal tamu" onclose={() => (linkDialogOpen = false)}>
 	<Alert tone="success">{form?.message}</Alert>
+	{#if data.localOrigin}<p class="text-sm text-warning">Tautan masih menggunakan localhost. Gunakan alamat publik sebelum membagikannya kepada tamu.</p>{/if}
 	<div class="form-control w-full">
 		<label class="label" for="personal-link"><span class="label-text">Tautan personal</span></label>
 		<input class="input input-bordered w-full" id="personal-link" bind:this={linkInput} readonly value={form?.personalLink ?? ''} />
@@ -294,8 +353,21 @@
 	<p class="text-xs text-base-content/60" aria-live="polite">
 		{copied ? 'Tautan tersalin ke papan klip.' : 'Jika tombol salin tidak bekerja, pilih teks lalu salin manual.'}
 	</p>
+	<div class="form-control gap-2">
+		<label class="label-text" for="message-phone">Nomor WhatsApp (opsional)</label>
+		<input id="message-phone" type="tel" class="input input-bordered w-full" bind:value={messagePhone} placeholder="08… atau +62…" />
+		<p class="text-xs text-base-content/65">Kosongkan untuk memilih penerima di WhatsApp.</p>
+	</div>
+	<details class="text-sm">
+		<summary class="cursor-pointer">Lihat pesan undangan</summary>
+		<p class="whitespace-pre-wrap mt-3 break-words">{message}</p>
+	</details>
 	<div class="modal-action">
 		<Button variant="outline" onclick={copyLink}>{copied ? 'Tersalin' : 'Salin tautan'}</Button>
+		{#if whatsappUrl && form?.personalLink}
+			<!-- External WhatsApp compose link, sent only by the user. -->
+			<a class="btn btn-primary" href={whatsappUrl} target="_blank" rel="noopener noreferrer"><MessageCircle size={16} /> Buka WhatsApp</a>
+		{/if}
 		<Button variant="primary" onclick={() => (linkDialogOpen = false)}>Selesai</Button>
 	</div>
 </Dialog>
