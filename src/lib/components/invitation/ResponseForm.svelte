@@ -85,8 +85,8 @@
   fieldset { min-width:0; border:0; padding:0; margin:26px 0 0; display:grid; gap:12px; text-align:left }
   label,p { font-size:15px }
   p { margin:0 }
-  .note, p[role]:not(:empty) { background:#291b14bd; padding:13px; margin-top:14px; border-radius:8px }
-  input,select,textarea,button { display:block; width:100%; padding:11px; margin-top:5px; font:16px/1.4 system-ui,sans-serif; background:white; color:#261e1b; border:1px solid #726c67 }
-  button { cursor:pointer; border:2px solid white; background:var(--ink); color:white }
+  .note, p[role]:not(:empty) { background:var(--note-bg, #291b14bd); padding:13px; margin-top:14px; border-radius:8px }
+  input,select,textarea,button { display:block; width:100%; padding:11px; margin-top:5px; font:16px/1.4 system-ui,sans-serif; background:var(--field-bg, white); color:var(--field-text, #261e1b); border:1px solid var(--field-border, #726c67) }
+  button { cursor:pointer; border:2px solid white; background:var(--surface-ink, var(--ink)); color:white }
   button:disabled { opacity:.75; cursor:wait }
 </style>

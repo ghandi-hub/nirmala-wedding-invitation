@@ -1,0 +1,2 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-80 -40 160 80" fill="none" stroke="#e8c384" stroke-width="1.3">
+<g id="side"><path d="M0 28Q-40 29-72-4Q-37-4 0 28Q-32 14-36-23Q-6-6 0 28Z"/><path d="M0 28Q-27-5 0-36Q27-5 0 28Z"/><circle cx="-54" cy="-14" r="2" fill="#e8c384"/></g><use href="#side" transform="scale(-1 1)"/><path fill="#e8c384" d="M0-14L4 0 0 12-4 0Z"/></svg>

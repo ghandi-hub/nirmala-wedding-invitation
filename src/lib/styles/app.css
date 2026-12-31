@@ -11,6 +11,7 @@
 @import 'tailwindcss/utilities' layer(utilities);
 @import '@fontsource/playfair-display/latin-500.css';
 @import '@fontsource/playfair-display/latin-700.css';
+@import '@fontsource/playfair-display/latin-700-italic.css';
 
 /* Urutan layer ditetapkan eksplisit. Tanpa ini, blok @layer base kita muncul
    setelah output plugin daisyUI sehingga reset dasar (mis. `:where(.ui-app) a
@@ -157,10 +158,10 @@
 }
 
 @layer components {
-  /* Hover pada catalog/dashboard tidak boleh mengubah tipografi secara permanen. */
-  .ui-app :where(a, button):hover {
-    font-family: inherit;
-    font-style: inherit;
+  .brand-wordmark {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 700;
   }
 
   .ui-app :where(a.btn, button.btn) {

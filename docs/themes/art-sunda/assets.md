@@ -31,7 +31,7 @@ Aset lokal di static/themes/art-sunda/. Izin visual dari pemilik dalam AGENTS.md
 | 2025/10/bunga-minang.png | flowers.webp | Ornamen foto opsional |
 | ImageGen bawaan, lembar 3×3 | photo-1.jpg hingga photo-9.jpg | Foto fiktif khusus demo, 412×412 per potongan. Jangan gunakan sebagai foto pelanggan. |
 
-Font lokal via paket @fontsource/playfair-display Latin 500 dan 700 serta @fontsource/pinyon-script Latin 400 dengan lisensi OFL dari paket. Pinyon Script menggantikan sebagian tipografi kursif sumber. Prompt ImageGen berikut menghasilkan lembar foto fiktif.
+Font lokal via paket @fontsource/playfair-display Latin 500 dan 700 serta @fontsource/great-vibes Latin 400 dengan lisensi OFL dari paket. Great Vibes menggantikan sebagian tipografi kursif sumber. Prompt ImageGen berikut menghasilkan lembar foto fiktif.
 
 > Create a single photographic contact sheet, perfectly square 3 x 3 grid, nine equally sized square photos flush edge to edge, no margins, no borders, no text. Indonesian Sundanese engagement editorial photography, same fictional adult couple age 28 throughout, warm dark brown tailored beskap jacket with batik head wrap groom, ivory hijab bride with traditional elegant champagne kebaya, gold embroidery, muted grey warm studio cyclorama, large burgundy and dusty blue floral arrangement. Professional soft natural lighting. Top left couple standing facing camera together waist up with some headroom, top middle solo bride, top right solo groom. Middle and bottom rows varied romantic couple poses sitting standing, bouquet, rings detail, side by side, smiles looking at each other, formal and tasteful. Consistent faces, outfits. Exactly 9 equal tiles.
 

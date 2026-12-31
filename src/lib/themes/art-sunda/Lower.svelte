@@ -2,7 +2,7 @@
 	import type { InvitationViewModel } from '$lib/domain/invitations';
 
 	import ResponseForm from "$lib/components/invitation/ResponseForm.svelte";
-  let { invitation, interactive }: { invitation: InvitationViewModel; interactive: boolean } = $props();
+  let { invitation, interactive, crest = '/themes/art-sunda/wayang.png' }: { invitation: InvitationViewModel; interactive: boolean; crest?: string } = $props();
 	let dialog = $state<HTMLDialogElement>();
 	let opened = $state(false);
 	let selected = $state(0);
@@ -95,7 +95,7 @@
 	<section class="gifts" aria-label="Hadiah pernikahan">
 		{@render backdrop(invitation.gallery[2] ?? closing)}
 		<div class="arch" data-reveal>
-			<img class="wayang" src="/themes/art-sunda/wayang.png" alt="" width="84" height="84" loading="lazy" />
+			<img class="wayang" src={crest} alt="" width="84" height="84" loading="lazy" />
 			<h2><i>Wedding</i> Gift</h2>
 			<p>Tanpa mengurangi rasa hormat, bagi rekan dan sahabat yang ingin memberikan tanda kasih, dapat melalui nomor rekening di bawah ini.</p>
 			{#each invitation.gifts as gift, index (index)}
@@ -131,7 +131,7 @@
 		{@render backdrop(invitation.gallery[3] ?? closing)}
 		<div class="glass" data-reveal>
 			<h2><i>Ucapan</i> Doa</h2>
-			<img class="wayang" src="/themes/art-sunda/wayang.png" alt="" width="110" height="145" loading="lazy" />
+			<img class="wayang" src={crest} alt="" width="110" height="145" loading="lazy" />
 			<p>Berikan harapan dan doa tulus Anda untuk perjalanan baru kami.</p>
 			<ResponseForm {invitation} {interactive} kind="wish" />
 			{#each invitation.wishes.approved as wish, index (index)}
@@ -161,7 +161,7 @@
 		color: var(--ink);
 		font-size: 14px;
 		line-height: 1.5;
-		background: var(--ink);
+		background: var(--surface-ink, var(--ink));
 	}
 
 	h2, h3, p { margin: 0 }
@@ -172,7 +172,7 @@
 	button { font: inherit; box-sizing: border-box }
 	button { background: var(--ink); color: white; min-height: 44px; border: 0; cursor: pointer }
 	button:focus-visible { outline: 3px double #fff; box-shadow: 0 0 0 4px #211c15 }
-	.gallery { background: white; padding: 55px 15px 30px }
+	.gallery { background: var(--paper-bg, white); padding: 55px 15px 30px }
 	.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px }
 	.grid button { width: 100%; padding: 0; overflow: hidden; aspect-ratio: 2/3 }
 	.grid img { width: 100%; height: 100% }
@@ -183,7 +183,7 @@
 	.controls { display: flex; align-items: center; justify-content: center; gap: 8px }
 	.controls button { font: 32px system-ui; width: 48px }
 
-	.story { padding: 70px 10px; background: #7a6958 }
+	.story { padding: 70px 10px; background: var(--story-bg, #7a6958) }
 	.panorama {
 		position: sticky;
 		top: 0;
@@ -197,8 +197,8 @@
 	li { position: relative; text-align: left }
 	li + li { margin-top: 50px }
 	li::before { content: '♥'; position: absolute; left: -65px; top: 4px; font-size: 16px; text-align: center; line-height: 32px; width: 32px; background: white; border-radius: 50% }
-	article { position: relative; background: #fffffff0; padding: 20px 20px 30px }
-	article::before { position: absolute; content: ''; top: 10px; right: 100%; border: 12px solid transparent; border-right-color: #fffffff0 }
+	article { position: relative; background: var(--story-card, #fffffff0); padding: 20px 20px 30px }
+	article::before { position: absolute; content: ''; top: 10px; right: 100%; border: 12px solid transparent; border-right-color: var(--story-card, #fffffff0) }
 	article img { width: 100%; height: auto; aspect-ratio: 2/3; margin-bottom: 30px }
 	article h3 { font-size: 18px; margin: 0 10px 5px }
 	article p { margin: 0 10px; font-size: 13px }
@@ -209,7 +209,7 @@
 		border-radius: 50% / min(45vw, 210px);
 		border: 10px solid transparent;
 		box-shadow: inset 0 0 0 3px #492722;
-		background: linear-gradient(#ffffffed, #ffffffba) padding-box, var(--land) center/cover border-box;
+		background: var(--arch-overlay, linear-gradient(#ffffffed, #ffffffba)) padding-box, var(--land) center/cover border-box;
 		padding: 62px 30px 80px;
 	}
 	.wayang { margin: 0 auto 24px; object-fit: contain }
@@ -227,7 +227,7 @@
 
 
 	.wishes { padding: 30px 15px }
-	.glass { padding: 32px 20px 20px; background: #37261840; backdrop-filter: blur(4px); border: 1px solid #ffffff66; border-radius: 16px }
+	.glass { padding: 32px 20px 20px; background: var(--glass-bg, #37261840); backdrop-filter: blur(4px); border: 1px solid #ffffff66; border-radius: 16px }
 	.glass .wayang { filter: drop-shadow(0 1px 2px #24170e99) }
 	blockquote { margin: 15px 0 0; text-align: left; padding: 14px; border-radius: 10px; background: #1c110c80 }
 	footer { background: var(--paper) center/cover; padding: 150px 11% 205px; font-size: 13px }

@@ -17,9 +17,18 @@ importers:
       '@fontsource/cormorant-infant':
         specifier: ^6.0.1
         version: 6.0.1
-      '@fontsource/pinyon-script':
-        specifier: ^6.0.1
-        version: 6.0.1
+      '@fontsource/crimson-text':
+        specifier: ^6.0.2
+        version: 6.0.2
+      '@fontsource/great-vibes':
+        specifier: ^6.0.3
+        version: 6.0.3
+      '@fontsource/hurricane':
+        specifier: ^6.0.2
+        version: 6.0.2
+      '@fontsource/lancelot':
+        specifier: ^6.0.0
+        version: 6.0.0
       '@fontsource/playfair-display':
         specifier: ^6.0.1
         version: 6.0.1
@@ -684,8 +693,17 @@ packages:
   '@fontsource/cormorant-infant@6.0.1':
     resolution: {integrity: sha512-Imkq1BbKtCuat7ShLHx4dBfErztO+iNPyLpOB6Qql/ubknF8udGekjeWEy4Q41boI280NPT9OM3iq/tg1kcOfw==}
 
-  '@fontsource/pinyon-script@6.0.1':
-    resolution: {integrity: sha512-rFXwQmLgSasWjQimnuxd4iUGlq1u01MTZhNasPKJcR+ci7uMhRw0n6d95OocJe2gdRwYqi2zE6MWg+CofqkGBg==}
+  '@fontsource/crimson-text@6.0.2':
+    resolution: {integrity: sha512-NMloBDkx7pHeoebcGsrT4xglNVIXZiLzW56Y2IUealLJdYENunYG5okpwGaiWXwUx/p1GYAMwh3vnQoyjpMEiQ==}
+
+  '@fontsource/great-vibes@6.0.3':
+    resolution: {integrity: sha512-GIOM2JgUzKW95mRAhEEL3fdmW0BbRaudAoCREUBhhvAvY1lSTrpHwhnRsHj8Lsi6ci2uu9KVNFbBPBt5VtGFGA==}
+
+  '@fontsource/hurricane@6.0.2':
+    resolution: {integrity: sha512-pzXH8qbnqjJWpDojEyI6OYsD/RsqwnsE1k7Mqilbp9SDT0770uE0DO0/Y04g2nvm7Ur0zuPiq+OK4xZvR3P/8Q==}
+
+  '@fontsource/lancelot@6.0.0':
+    resolution: {integrity: sha512-4MKWDBONXd/fjQfNgzP+q9yh6nuezCfvGVenbut94c+ch9N+gU2Hef8fyMts5x9iocwN44OOgecDpYs/0YVGGQ==}
 
   '@fontsource/playfair-display@6.0.1':
     resolution: {integrity: sha512-b9NukeclWtjI3IFRP2PzdzPEcoDRDZ89rGXztc+Pk9CzZ1xiHt0O3rrs2kYUolBdo6Bk5xPMt0inNowTOUeXIQ==}
@@ -2776,7 +2794,13 @@ snapshots:
 
   '@fontsource/cormorant-infant@6.0.1': {}
 
-  '@fontsource/pinyon-script@6.0.1': {}
+  '@fontsource/crimson-text@6.0.2': {}
+
+  '@fontsource/great-vibes@6.0.3': {}
+
+  '@fontsource/hurricane@6.0.2': {}
+
+  '@fontsource/lancelot@6.0.0': {}
 
   '@fontsource/playfair-display@6.0.1': {}
 

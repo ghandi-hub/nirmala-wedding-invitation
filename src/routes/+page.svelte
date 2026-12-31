@@ -19,7 +19,7 @@
 </script>
 
 <svelte:head>
-	<title>Kembang Undangan — Koleksi undangan pernikahan</title>
+	<title>Nirmala — Koleksi undangan pernikahan</title>
 	<meta name="robots" content="noindex" />
 </svelte:head>
 
@@ -46,7 +46,7 @@
 						d="M60 69Q23 32 60 4Q97 32 60 69ZM60 69Q22 68 17 21Q55 22 60 69ZM60 69Q98 68 103 21Q65 22 60 69Z"
 					/>
 				</svg>
-				<span class="font-display italic truncate">Kembang Undangan</span>
+				<span class="brand-wordmark truncate">Nirmala</span>
 			</a>
 		</div>
 
@@ -192,7 +192,7 @@
 							<p class="text-sm text-base-content/60">Versi {singleTheme.version} · Undangan digital</p>
 							<div class="card-actions pt-2">
 								<a
-									href={resolve('/themes/art-sunda')}
+						href={resolve('/themes/[slug]', { slug: singleTheme.slug })}
 									class="btn btn-primary w-full sm:w-auto"
 									aria-label="Buka pratinjau {singleTheme.displayName}"
 								>
@@ -224,7 +224,7 @@
 									<p class="text-sm text-base-content/60">Versi {theme.version} · Undangan digital</p>
 									<div class="card-actions justify-end pt-2">
 										<a
-											href={resolve('/themes/art-sunda')}
+								href={resolve('/themes/[slug]', { slug: theme.slug })}
 											class="btn btn-primary btn-sm w-full"
 											aria-label="Buka pratinjau {theme.displayName}"
 										>
@@ -309,7 +309,7 @@
 		<div
 			class="app-container py-5 flex flex-col sm:flex-row justify-between items-center gap-3 text-sm text-base-content/60"
 		>
-			<span>Kembang Undangan</span>
+			<span>Nirmala</span>
 			<span>Undangan pernikahan digital untuk Indonesia.</span>
 		</div>
 	</footer>

@@ -6,7 +6,8 @@ import { editorDetailsSchema } from '../../domain/editor-details';
 import { localParts, localToIso } from '../../domain/local-time';
 import { slugSchema } from '../../domain/invitations';
 import { invitations, memberships, users, invitationPartners, invitationEvents, invitationStories,
-  invitationMedia, mediaAssets, giftAccounts } from '../db/schema';
+  invitationMedia, mediaAssets, giftAccounts, themes, themeVersions, invitationThemeSettings } from '../db/schema';
+import { listThemes, resolveTheme } from '../../themes/registry';
 
 type Db = NodePgDatabase;
 const imageTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
@@ -24,6 +25,8 @@ const eventTypes = { akad: 'ceremony', resepsi: 'reception', 'unduh-mantu': 'und
 export async function loadStudio(db: Db, id: string) {
   const [invite] = await db.select().from(invitations).where(eq(invitations.id, id));
   if (!invite) return null;
+  const [selectedTheme] = await db.select({ slug: themes.slug }).from(themeVersions)
+    .innerJoin(themes, eq(themes.id, themeVersions.themeId)).where(eq(themeVersions.id, invite.themeVersionId));
   const [partners, events, stories, gifts, links, assets] = await Promise.all([
     db.select().from(invitationPartners).where(eq(invitationPartners.invitationId, id)).orderBy(invitationPartners.position),
     db.select().from(invitationEvents).where(eq(invitationEvents.invitationId, id)).orderBy(invitationEvents.startsAt),
@@ -48,7 +51,7 @@ export async function loadStudio(db: Db, id: string) {
   const cover = link('cover');
   const music = link('audio');
   const state = studioStateSchema.parse({
-    slug: invite.slug, theme: 'art-sunda',
+    slug: invite.slug, theme: selectedTheme?.slug ?? 'art-sunda',
     content: {
       couple: { partner1: person(1), partner2: person(2) },
       hero: { headline: d.headline || invite.title, subheadline: d.subheadline || null, dateBadge: d.dateBadge,
@@ -77,6 +80,7 @@ export async function loadStudio(db: Db, id: string) {
   });
   const saved = studioStateSchema.safeParse(invite.studioDraft);
   const result = saved.success ? saved.data : state;
+  result.theme = state.theme;
   const rawContent = (invite.studioDraft as { content?: { stories?: unknown } } | null)?.content;
   if (saved.success && !Array.isArray(rawContent?.stories)) {
     const first = state.content.stories[0];
@@ -121,7 +125,8 @@ export function studioReady(state: StudioState): string | null {
 
 export async function saveStudio(db: Db, userId: string, id: string, revision: number, input: unknown) {
   const parsed = studioStateSchema.safeParse(input);
-  if (!parsed.success || !slugSchema.safeParse(parsed.data?.slug).success || parsed.data.theme !== 'art-sunda') {
+  const registered = parsed.success ? listThemes().find(t => t.slug === parsed.data.theme && t.available) : undefined;
+  if (!parsed.success || !slugSchema.safeParse(parsed.data?.slug).success || !registered) {
     return { ok: false, message: 'Periksa isian editor dan URL.' } as const;
   }
   const state = parsed.data;
@@ -133,6 +138,11 @@ export async function saveStudio(db: Db, userId: string, id: string, revision: n
         .where(and(eq(memberships.workspaceId, invite.workspaceId), eq(memberships.userId, userId), isNull(users.disabledAt)));
       if (!member) return { ok: false, message: 'Akses ditolak.' } as const;
       if (invite.revision !== revision) return { ok: false, message: 'Data berubah. Muat ulang sebelum menyimpan.' } as const;
+      const [selectedTheme] = await tx.select({ id: themeVersions.id }).from(themeVersions)
+        .innerJoin(themes, eq(themes.id, themeVersions.themeId))
+        .where(and(eq(themes.slug, registered.slug), eq(themes.enabled, true),
+          eq(themeVersions.version, registered.version), eq(themeVersions.selectable, true)));
+      if (!selectedTheme) return { ok: false, message: 'Tema tidak tersedia.' } as const;
       const ready = studioReady(state);
       if (invite.status === 'published' && ready) return { ok: false, message: ready } as const;
       const c = state.content;
@@ -218,8 +228,13 @@ export async function saveStudio(db: Db, userId: string, id: string, revision: n
         accountNumber: g.accountNumber.trim(), accountName: g.accountName.trim(), visible: c.gift.enabled && (g.visible ?? true)
       })));
       const next = revision + 1;
+      if (invite.themeVersionId !== selectedTheme.id) {
+        await tx.insert(invitationThemeSettings).values({ invitationId: id, themeVersionId: selectedTheme.id,
+          settings: resolveTheme(registered.slug, registered.version).defaults as Record<string, unknown> })
+          .onConflictDoNothing();
+      }
       await tx.update(invitations).set({ slug: state.slug, title: c.hero.headline.trim() || invite.title, editorDetails: d,
-        studioDraft: state, rsvpEnabled: c.rsvp.enabled, wishesEnabled: c.guestbook.enabled, revision: next })
+        themeVersionId: selectedTheme.id, studioDraft: state, rsvpEnabled: c.rsvp.enabled, wishesEnabled: c.guestbook.enabled, revision: next })
         .where(eq(invitations.id, id));
       return { ok: true, revision: next } as const;
     });

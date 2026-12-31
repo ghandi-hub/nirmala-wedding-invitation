@@ -102,3 +102,10 @@ Peringatan: Jangan melakukan git commit, push, atau deploy tanpa approval pemili
 - Dokumen editor lengkap disimpan sebagai draft JSONB dan diproyeksikan ke tabel domain.
 - Verifikasi browser lokal mencakup penyimpanan pasangan dan acara, pemuatan ulang, serta pratinjau langsung.
 - Pemeriksaan TypeScript dan lint dijalankan terpisah. Pengujian menyeluruh dan deployment belum dilakukan.
+ - [ ] Tinjauan pemilik untuk desain dan video baru [Art Sunda Blue](docs/themes/art-sunda-blue.md).
+ - [ ] Tinjau kesamaan visual dan gerak Sekar Arum bersama pemilik, lihat docs/themes/anselma.md.
+
+## Larasati
+
+- [x] Aset lokal, renderer, katalog dan migrasi data 0009 untuk tema 1.0.0.
+- [ ] Tinjau [pratinjau dan perbedaan visual](docs/themes/larasati/qa.md) bersama pemilik dan jalankan pengujian penuh sebelum deploy.

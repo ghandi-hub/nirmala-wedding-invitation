@@ -21,7 +21,7 @@
 </script>
 
 <svelte:head>
-	<title>Dashboard Â· Kembang Undangan</title>
+	<title>Dashboard &middot; Nirmala</title>
 </svelte:head>
 
 {#if /^\/dashboard\/invitations\/[^/]+$/.test(pathname)}
@@ -50,7 +50,7 @@
 				</label>
 			</div>
 			<div class="flex-1 px-1">
-				<span class="font-display italic text-base">Kembang Undangan</span>
+				<span class="brand-wordmark text-base">Nirmala</span>
 			</div>
 			<div class="flex-none">
 				<form method="POST" action="/logout">
@@ -74,7 +74,7 @@
 				<svg aria-hidden="true" viewBox="0 0 120 74" width="28" height="18" fill="none" stroke="currentColor" stroke-width="3" class="text-primary shrink-0">
 					<path d="M60 69Q23 32 60 4Q97 32 60 69ZM60 69Q22 68 17 21Q55 22 60 69ZM60 69Q98 68 103 21Q65 22 60 69Z" />
 				</svg>
-				Kembang Undangan
+				<span class="brand-wordmark">Nirmala</span>
 			</a>
 			<p class="px-5 pb-4 text-xs text-base-content/55 leading-snug">
 				Ruang kerja pengelola undangan

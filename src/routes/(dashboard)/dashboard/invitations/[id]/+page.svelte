@@ -4,7 +4,7 @@
   let { data }: PageProps = $props();
 </script>
 
-<svelte:head><title>Studio · Kembang Undangan</title></svelte:head>
+<svelte:head><title>Studio · Nirmala</title></svelte:head>
 {#if data.studio}
   <StudioEditor initial={data.studio.state} invitationId={data.invitation.id}
     initialStatus={data.studio.status} initialRevision={data.studio.revision}

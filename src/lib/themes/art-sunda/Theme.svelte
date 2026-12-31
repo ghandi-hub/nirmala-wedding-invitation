@@ -1,7 +1,7 @@
 <script lang="ts">
   import '@fontsource/playfair-display/latin-500.css';
   import '@fontsource/playfair-display/latin-700.css';
-  import '@fontsource/pinyon-script/latin-400.css';
+  import '@fontsource/great-vibes/latin-400.css';
   import '@fontsource/cormorant-infant/latin-700.css';
   import { tick, onDestroy, onMount, untrack } from 'svelte';
   import type { ArtSundaSettings } from './manifest';
@@ -151,27 +151,28 @@
   .opening { padding: 40px 24px; background: #f5ece0 var(--paper) center / cover; }
   .opening p { line-height: 1.6; margin-top: 12px; white-space: pre-line; }
   .sunda {
-    --script: 'Pinyon Script', cursive;
+    --script: 'Great Vibes', cursive;
     --paper: url('/themes/art-sunda/cover.webp');
     --land: url('/themes/art-sunda/land.webp');
     --floral: url('/themes/art-sunda/flowers.webp');
     max-width: 450px; margin: auto; color: var(--ink); text-align: center;
     overflow-wrap: anywhere; overflow: clip; font: 500 16px/1.5 'Playfair Display', Georgia, serif;
   }
-  .plain { --floral: none }
+
+  .sunda.plain { --floral: none }
   .sunda :global(*) { box-sizing: border-box }
   .sunda :global(:focus-visible) { outline: 3px solid #007475; outline-offset: 3px }
-  .cover, .hero { background: #f5ece0 var(--paper) center / cover; min-height: 100svh; }
+  .cover, .hero { background: var(--paper-bg, #f5ece0) var(--paper) center / cover; min-height: 100svh; }
   .cover { padding: 50px 50px 90px; }
   .leaving { position: fixed; inset: 0; margin: auto; max-width: 450px; z-index: 999; pointer-events: none; animation: leave 1.5s cubic-bezier(.37,0,.63,1) forwards }
-  .panel { padding: 10px; border: 1px solid #ffffff45; border-radius: 16px; background: #ffffff35; box-shadow: 0 14px 30px #5c47332e; backdrop-filter: blur(5px); animation: rise 1.25s }
+  .panel { padding: 10px; border: 1px solid #ffffff45; border-radius: 16px; background: var(--panel-bg, #ffffff35); box-shadow: 0 14px 30px #5c47332e; backdrop-filter: blur(5px); animation: rise 1.25s }
   .panel img { display: block; width: 100%; height: clamp(176px,calc(47.5vw + 0.75px),205px); object-fit: cover; object-position: 50% 16%; border: 2px solid white; }
   p, h1 { margin: 0; line-height: 1 }
   .panel p { margin: 5px 0 6px; font-size: 15px }
   h1 { font-size: 23px }
   .address { margin: 102px auto 0; animation: zoom 2s }
   strong { display: block; margin: 15px 0; font-size: 18px; line-height: 1 }
-  button { position: relative; display: inline-flex; gap: 5px; align-items: center; font: 700 14px/1 'Playfair Display',serif; margin-top: 20px; padding: 7.5px 8px; color: white; background: var(--ink); border: 2px solid #fff; border-radius: 8px; cursor: pointer; animation: bounce .75s cubic-bezier(.215,.61,.355,1) }
+  button { position: relative; display: inline-flex; gap: 5px; align-items: center; font: 700 14px/1 'Playfair Display',serif; margin-top: 20px; padding: 7.5px 8px; color: white; background: var(--surface-ink, var(--ink)); border: 2px solid #fff; border-radius: 8px; cursor: pointer; animation: bounce .75s cubic-bezier(.215,.61,.355,1) }
   button::after { content:''; position:absolute; inset:-7px 0 }
   .hero:focus { outline:none }
   .hero { position:relative; isolation:isolate; background-image:var(--land); padding-top:max(20px,calc(31.5svh - 115px)); font:700 16px/1.3 'Cormorant Infant',serif; text-transform:uppercase }

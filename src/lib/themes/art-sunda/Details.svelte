@@ -3,7 +3,7 @@
 	import { countdown } from '$lib/domain/events';
 	import type { InvitationViewModel } from '$lib/domain/invitations';
 
-	let { invitation }: { invitation: InvitationViewModel } = $props();
+	let { invitation, crest = '/themes/art-sunda/wayang.png' }: { invitation: InvitationViewModel; crest?: string } = $props();
 	let events = $derived([...invitation.events].sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt)));
 	let first = $derived(events[0]);
 	let photos = $derived(invitation.gallery.length ? invitation.gallery : invitation.cover ? [invitation.cover] : []);
@@ -37,7 +37,7 @@
 
 <section class="couple" aria-label="Mempelai">
 	<div class="panel">
-		<img class="crest" src="/themes/art-sunda/wayang.png" alt="" loading="lazy" width="110" height="110" />
+		<img class="crest" src={crest} alt="" loading="lazy" width="110" height="110" />
 		<h2 data-reveal="zoom">We Are<br />Getting Married!</h2>
 		<p class="intro" data-reveal>Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu. Atas kehadiran dan doa restunya kami ucapkan terima kasih.</p>
 		{#each invitation.couple as person, i (i)}
@@ -105,7 +105,7 @@
 	{#each events as event, i (i)}
 		<article data-reveal="zoom">
 			<div class="card">
-				<img class="crest" src="/themes/art-sunda/wayang.png" alt="" loading="lazy" width="95" height="95" />
+				<img class="crest" src={crest} alt="" loading="lazy" width="95" height="95" />
 				<h3>{event.title}</h3>
 				<div class="divider" aria-hidden="true">♥</div>
 				<time datetime={event.startsAt}>{dateLabel(event.startsAt, event.timeZone)}</time>
@@ -129,7 +129,7 @@
 	section { text-align: center; overflow-wrap: anywhere; color: var(--ink); }
 	h2, h3, p { margin: 0; }
 	.couple { padding: 64px 15px; background: var(--land) center top / 100% auto repeat-y; }
-	.panel { padding: 20px 12px 88px; background: #fffcf8cc; border: 3px solid var(--ink); border-radius: 25px; }
+	.panel { padding: 20px 12px 88px; background: var(--card-bg, #fffcf8cc); border: 3px solid var(--ink); border-radius: 25px; }
 	.crest { display: block; margin: auto; object-fit: contain; }
 	.panel h2 { font: 400 36px/1.3 var(--script); margin: 4px auto 18px; }
 	.intro { font-size: 12px; line-height: 1.65; margin: 0 auto 20px; max-width: 355px; }
@@ -141,7 +141,7 @@
 	.bio, .time, .address { font: 13px/1.45 system-ui, sans-serif; letter-spacing: .025em; margin: 4px auto; white-space: pre-line; }
 	.bio { max-width: 27ch; }
 	.and { display: block; font-size: 52px; margin: 50px 0; }
-	.count { padding: 110px 10px; background-color: var(--ink); color: #fff; }
+	.count { padding: 110px 10px; background-color: var(--surface-ink, var(--ink)); color: #fff; }
 	.strip { position: relative; overflow: hidden; height: 114px; }
 	button { position: absolute; bottom: 0; right: 0; z-index: 1; width: 44px; height: 44px; border: 0; background: #0008; color: #fff; cursor: pointer; }
 	@media (prefers-reduced-motion: reduce) { button { display: none; } }
@@ -168,19 +168,19 @@
 	a::after { content: ''; position: absolute; inset: -7px 0; }
 	a:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
 	.calendar { border-block: 2px solid; padding: 6px; text-transform: uppercase; font-family: inherit; }
-	.events { position: relative; isolation: isolate; padding: 18px 25px 36px; background: var(--ink); color: white; }
+	.events { position: relative; isolation: isolate; padding: 18px 25px 36px; background: var(--surface-ink, var(--ink)); color: white; }
 	.backdrop { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; opacity: .5; }
 	.events h2 { font-size: 30px; }
 	.events .intro { font-style: italic; margin: 15px auto 58px; text-shadow: 0 1px 4px #000; }
 	article { background: var(--paper) center / cover; padding: 15px; border: 3px solid var(--ink); border-radius: 999px; color: var(--ink); }
 	article + article { margin-top: 34px; }
-	.card { background: #fffbf1ea; border: 3px solid var(--ink); border-radius: inherit; padding: 50px 12px; }
+	.card { background: var(--card-bg, #fffbf1ea); border: 3px solid var(--ink); border-radius: inherit; padding: 50px 12px; }
 	.card h3 { text-transform: uppercase; font: 26px/1.35 Georgia, serif; margin: 20px auto 0; max-width: 12ch; }
 	.divider { display: flex; align-items: center; gap: 16px; font-size: 23px; margin-bottom: 19px; }
 	.divider::before, .divider::after { content: ''; flex: 1; height: 2px; background: currentColor; }
 	time, .venue { font: 15px/1.4 Georgia, serif; text-transform: uppercase; }
 	.pin { margin: 28px auto 22px; }
-	.map { padding: 9px 18px; border-radius: 22px; background: var(--ink); margin-top: 14px; }
+	.map { padding: 9px 18px; border-radius: 22px; background: var(--surface-ink, var(--ink)); margin-top: 14px; }
 	.map svg { width: 10px; height: 13px; }
 	.map:focus-visible { outline-color: var(--ink); }
 </style>

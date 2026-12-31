@@ -66,6 +66,13 @@ export async function seed(db: NodePgDatabase) {
 		await tx.insert(themeVersions).values({
 			id: fixture.version, themeId: fixture.theme, version: '1.0.0', selectable: true
 		}).onConflictDoUpdate({ target: themeVersions.id, set: { selectable: true } });
+		await tx.insert(themes).values({
+			id: '8d12b019-88ab-4e27-a5cf-7061f2000001', slug: 'art-sunda-blue', enabled: true
+		}).onConflictDoNothing({ target: themes.slug });
+		const [blueTheme] = await tx.select({ id: themes.id }).from(themes).where(sql`${themes.slug} = 'art-sunda-blue'`);
+		if (blueTheme) await tx.insert(themeVersions).values({
+			id: '8d12b019-88ab-4e27-a5cf-7061f2000002', themeId: blueTheme.id, version: '1.0.0', selectable: true
+		}).onConflictDoNothing();
 
 		await tx.insert(invitations).values([
 			{

@@ -9,7 +9,7 @@
 </script>
 
 <svelte:head>
-	<title>Masuk dashboard · Kembang Undangan</title>
+	<title>Masuk dashboard · Nirmala</title>
 </svelte:head>
 
 <main class="ui-app min-h-svh bg-base-200 flex items-center justify-center p-4">

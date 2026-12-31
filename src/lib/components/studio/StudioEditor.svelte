@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { listThemes } from '$lib/themes/registry';
   import './studio.css';
   import { setContext, tick, untrack } from 'svelte';
   import { deserialize } from '$app/forms';
@@ -134,7 +135,7 @@
         <svg aria-hidden="true" viewBox="0 0 120 74" width="28" height="18" fill="none" stroke="currentColor" stroke-width="3">
           <path d="M60 69Q23 32 60 4Q97 32 60 69ZM60 69Q22 68 17 21Q55 22 60 69ZM60 69Q98 68 103 21Q65 22 60 69Z" />
         </svg>
-        Kembang Undangan <span>/ Studio</span></span><h1 title={title}>{title}</h1></div>
+        Nirmala <span>/ Studio</span></span><h1 title={title}>{title}</h1></div>
     </div>
     <div class="studio-top-actions"><span class={['badge', 'studio-status', { online: status === 'published' }]}>{status === 'published' ? 'Online' : 'Draft'}</span>
       <div class="desktop-save">{@render saveButton()}</div></div>
@@ -190,7 +191,7 @@
     </main>
     <aside class={['studio-preview', { 'preview-open': previewOpen }]} aria-label="Pratinjau undangan"
       role={previewOpen ? 'dialog' : undefined} aria-modal={previewOpen ? 'true' : undefined}>
-      <div class="preview-toolbar"><div><span class="studio-eyebrow">PRATINJAU</span><p>Art Sunda</p></div>
+      <div class="preview-toolbar"><div><span class="studio-eyebrow">PRATINJAU</span><p>{listThemes().find(item => item.slug === doc.theme)?.displayName ?? doc.theme}</p></div>
         <div class="preview-sizes" aria-label="Ukuran pratinjau">
           {#each [{id:'mobile', icon:Smartphone, label:'Ponsel'}, {id:'tablet', icon:Tablet, label:'Tablet'}, {id:'desktop', icon:Monitor, label:'Desktop'}] as mode (mode.id)}
             <button type="button" aria-label={mode.label} aria-pressed={viewport === mode.id} class={{ active: viewport === mode.id }}
@@ -200,7 +201,7 @@
         <button type="button" class="preview-close studio-button" bind:this={previewClose} onclick={closePreview}><X size={18} /> Kembali edit</button>
       </div>
       <div class="preview-canvas"><div class={['preview-frame', { phone: viewport === 'mobile', tablet: viewport === 'tablet' }]}>
-        <iframe bind:this={frame} title="Pratinjau Art Sunda"
+          <iframe bind:this={frame} title="Pratinjau undangan"
           src={'/preview/' + invitationId + '?studio=1&revision=' + previewRevision + (previewOpen ? '&view=full' : '&view=inline')}
           onload={sendPreview}></iframe>
       </div></div>

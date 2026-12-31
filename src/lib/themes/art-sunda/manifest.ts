@@ -1,11 +1,11 @@
 import { z } from 'zod';
 import { themeMetadataSchema, type ThemeManifest } from '../contract';
 
-const settingsSchema = z.strictObject({
+export const artSundaSettingsSchema = z.strictObject({
 	accentColor: z.string().regex(/^#[a-fA-F0-9]{6}$/),
 	ornaments: z.boolean()
 });
-export type ArtSundaSettings = z.output<typeof settingsSchema>;
+export type ArtSundaSettings = z.output<typeof artSundaSettingsSchema>;
 
 // Production visibility also requires a selectable database version.
 export const artSunda: ThemeManifest<ArtSundaSettings> = Object.freeze({
@@ -30,7 +30,7 @@ export const artSunda: ThemeManifest<ArtSundaSettings> = Object.freeze({
 			}
 		]
 	}),
-	defaults: Object.freeze(settingsSchema.parse({ accentColor: '#564438', ornaments: true })),
-	settingsSchema,
+	defaults: Object.freeze(artSundaSettingsSchema.parse({ accentColor: '#564438', ornaments: true })),
+	settingsSchema: artSundaSettingsSchema,
 	loadRenderer: () => import('./Theme.svelte')
 });
