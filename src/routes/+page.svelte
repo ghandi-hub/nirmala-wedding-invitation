@@ -1,4 +1,5 @@
 <script lang="ts">
+	import '$lib/styles/app.css';
 	import { resolve } from '$app/paths';
 	import type { PageProps } from './$types';
 	import Button from '$lib/components/ui/Button.svelte';
