@@ -161,6 +161,11 @@
     font-style: inherit;
   }
 
+  .ui-app :where(a.btn, button.btn) {
+    font-family: inherit;
+    font-style: normal;
+  }
+
   /* Satu container utama untuk home, catalog, dan dashboard. */
   .app-container {
     width: 100%;
