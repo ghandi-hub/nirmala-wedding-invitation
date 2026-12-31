@@ -94,7 +94,7 @@
 
 	<section class="card bg-base-100 border border-base-300 shadow-sm" aria-labelledby="guest-table-heading">
 		<div class="card-body p-5 sm:p-6 gap-4">
-			<h2 id="guest-table-heading" class="card-title text-lg">Tamu terdaftar</h2>
+			<h2 id="guest-table-heading" class="card-title text-lg">Tamu undangan</h2>
 
 			{#if data.guests.length}
 				<!-- Desktop table -->
@@ -172,7 +172,7 @@
 			{:else}
 				<EmptyState
 					title="Belum ada tamu"
-					description="Tambahkan tamu untuk membuat tautan personal dan memantau RSVP mereka."
+					description="Tambahkan tamu untuk membuat tautan personal dan melihat kabar kehadiran mereka."
 				>
 					{#snippet action()}
 						<Button variant="primary" onclick={() => (createOpen = true)}>Tambah tamu</Button>

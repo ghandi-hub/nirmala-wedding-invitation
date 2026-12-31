@@ -17,8 +17,8 @@
 	<header class="flex flex-wrap items-end justify-between gap-4">
 		<div class="space-y-1 min-w-0">
 			<p class="section-eyebrow text-primary">Ringkasan workspace</p>
-			<h1 class="text-3xl font-bold font-display italic">Selamat datang</h1>
-			<p class="text-base-content/70">Kelola undangan dan pantau respons tamu dari satu tempat.</p>
+			<h1 class="text-3xl font-bold font-display italic">Selamat datang kembali.</h1>
+			<p class="text-base-content/70">Lihat perkembangan undangan dan kabar dari tamu di sini.</p>
 		</div>
 		<Button href="/dashboard/invitations" variant="primary">Buat undangan</Button>
 	</header>
@@ -44,7 +44,7 @@
 	<section class="card bg-base-100 border border-base-300 shadow-sm" aria-labelledby="recent-heading">
 		<div class="card-body p-6 gap-4">
 			<div class="flex flex-wrap items-center justify-between gap-3">
-				<h2 id="recent-heading" class="card-title text-lg">Undangan terbaru</h2>
+				<h2 id="recent-heading" class="card-title text-lg">Yang baru kamu kerjakan</h2>
 				{#if data.invitations.length > 0}
 					<a href="/dashboard/invitations" class="link link-primary text-sm">Lihat semua undangan</a>
 				{/if}

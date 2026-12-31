@@ -26,7 +26,7 @@
 		<div class="space-y-1 min-w-0">
 			<p class="section-eyebrow text-primary">Konten</p>
 			<h1 class="text-3xl font-bold font-display italic">Undangan</h1>
-			<p class="text-base-content/70">Kelola semua undangan dalam workspace Anda.</p>
+			<p class="text-base-content/70">Semua undangan yang sedang kalian siapkan ada di sini.</p>
 		</div>
 		<!-- CTA disabled: create endpoint not yet available -->
 		<button type="button" class="btn btn-primary" disabled aria-disabled="true" title="Pembuatan undangan baru belum tersedia">
@@ -65,7 +65,7 @@
 	{#if data.invitations.length === 0}
 		<EmptyState
 			title="Belum ada undangan"
-			description="Undangan yang Anda buat akan tampil di sini beserta status dan revisinya."
+				description="Mulai dari satu tema. Undangan yang kalian buat akan muncul di sini."
 		/>
 	{:else if filtered.length === 0}
 		<EmptyState title="Tidak ada undangan yang cocok" description="Coba ubah kata kunci atau filter status." />

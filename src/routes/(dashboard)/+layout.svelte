@@ -100,7 +100,7 @@
 				</ul>
 
 				<div class="mt-auto mx-1 mb-4 rounded-box border border-base-300 bg-base-200/70 p-4">
-					<p class="text-xs font-semibold text-base-content/80">Alur kerja singkat</p>
+					<p class="text-xs font-semibold text-base-content/80">Langkah berikutnya</p>
 					<ol class="mt-2 space-y-1.5 text-xs text-base-content/60 list-decimal list-inside marker:text-primary">
 						<li>Pilih undangan di menu Undangan</li>
 						<li>Lengkapi konten lewat editor</li>
