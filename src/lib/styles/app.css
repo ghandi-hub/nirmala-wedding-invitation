@@ -9,6 +9,8 @@
 
 @import 'tailwindcss/theme' layer(theme);
 @import 'tailwindcss/utilities' layer(utilities);
+@import '@fontsource/playfair-display/latin-500.css';
+@import '@fontsource/playfair-display/latin-700.css';
 
 /* Urutan layer ditetapkan eksplisit. Tanpa ini, blok @layer base kita muncul
    setelah output plugin daisyUI sehingga reset dasar (mis. `:where(.ui-app) a
