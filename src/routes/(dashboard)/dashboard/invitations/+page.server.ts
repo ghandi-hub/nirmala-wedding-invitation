@@ -19,6 +19,7 @@ export const actions: Actions = {
     if (!membership || !theme) return fail(400, { message: 'Tema awal belum siap digunakan.' });
     const suffix = randomUUID().slice(0, 8);
     const [created] = await db.insert(invitations).values({ workspaceId: membership.workspaceId, themeVersionId: theme.id, title: 'Undangan Baru', slug: `undangan-${suffix}`, status: 'draft', rsvpEnabled: true, wishesEnabled: true }).returning({ id: invitations.id });
+    if (!created) return fail(500, { message: 'Undangan belum berhasil dibuat.' });
     return { message: 'Undangan baru siap diisi.', createdId: created.id };
   },
   delete: async ({ request, locals }) => {
