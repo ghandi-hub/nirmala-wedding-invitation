@@ -3,8 +3,18 @@
 	import Button from '$lib/components/ui/Button.svelte';
 	import Badge from '$lib/components/ui/Badge.svelte';
 	import Alert from '$lib/components/ui/Alert.svelte';
+	import { onMount } from 'svelte';
 
 	let { data, form }: PageProps = $props();
+	let activeSection = $state('sec-dasar');
+	onMount(() => {
+		const requested = window.location.hash.slice(1);
+		if (sections.some((section) => section.id === requested)) activeSection = requested;
+	});
+	function selectSection(id: string) {
+		activeSection = id;
+		history.replaceState(null, '', `#${id}`);
+	}
 
 	const partners = $derived(data.partners ?? []);
 	const events = $derived(data.events ?? []);
@@ -23,6 +33,7 @@
 
 	const sections = [
 		{ id: 'sec-dasar', label: 'Dasar' },
+		{ id: 'sec-publikasi', label: 'Publikasi' },
 		{ id: 'sec-pasangan', label: 'Pasangan' },
 		{ id: 'sec-acara', label: 'Acara' },
 		{ id: 'sec-media', label: 'Media' },
@@ -90,16 +101,18 @@
 		</div>
 	</header>
 
-	<!-- Section navigation (anchors, selalu tersedia tanpa JS) -->
-	<nav class="tabs tabs-boxed bg-base-200 border border-base-300 p-1 overflow-x-auto" aria-label="Navigasi bagian editor">
+	<!-- Editor tabs: satu bagian dibuka pada satu waktu agar form tetap ringkas. -->
+	<div class="tabs tabs-boxed bg-base-200 border border-base-300 p-1 overflow-x-auto" role="tablist" aria-label="Bagian editor">
 		{#each sections as section (section.id)}
-			<a class="tab whitespace-nowrap" href={'#' + section.id}>{section.label}</a>
+			<button type="button" role="tab" class="tab whitespace-nowrap {activeSection === section.id ? 'tab-active' : ''}" aria-selected={activeSection === section.id} onclick={() => selectSection(section.id)}>
+				{section.label}
+			</button>
 		{/each}
-	</nav>
+	</div>
 
 	<div class="grid grid-cols-1 gap-5">
 		<!-- Dasar -->
-		<section id="sec-dasar" class="card bg-base-100 border border-base-300 shadow-sm scroll-mt-24" aria-labelledby="h-dasar">
+		<section id="sec-dasar" class={activeSection === 'sec-dasar' ? 'card bg-base-100 border border-base-300 shadow-sm scroll-mt-24' : 'hidden'} aria-labelledby="h-dasar">
 			<div class="card-body p-5 sm:p-6 gap-4">
 				<h2 id="h-dasar" class="card-title text-lg">Dasar</h2>
 				<form method="POST" action="?/edit" class="grid grid-cols-1 gap-4">
@@ -143,7 +156,7 @@
 		</section>
 
 		<!-- Publikasi -->
-		<section id="sec-publikasi" class="card bg-base-100 border border-base-300 shadow-sm scroll-mt-24" aria-labelledby="h-publikasi">
+		<section id="sec-publikasi" class={activeSection === 'sec-publikasi' ? 'card bg-base-100 border border-base-300 shadow-sm scroll-mt-24' : 'hidden'} aria-labelledby="h-publikasi">
 			<div class="card-body p-5 sm:p-6 gap-4">
 				<h2 id="h-publikasi" class="card-title text-lg">Publikasi</h2>
 				{#if invitation.status === 'published'}
@@ -171,7 +184,7 @@
 		</section>
 
 		<!-- Pasangan -->
-		<section id="sec-pasangan" class="card bg-base-100 border border-base-300 shadow-sm scroll-mt-24" aria-labelledby="h-pasangan">
+		<section id="sec-pasangan" class={activeSection === 'sec-pasangan' ? 'card bg-base-100 border border-base-300 shadow-sm scroll-mt-24' : 'hidden'} aria-labelledby="h-pasangan">
 			<div class="card-body p-5 sm:p-6 gap-4">
 				<h2 id="h-pasangan" class="card-title text-lg">Pasangan</h2>
 
@@ -222,7 +235,7 @@
 		</section>
 
 		<!-- Acara -->
-		<section id="sec-acara" class="card bg-base-100 border border-base-300 shadow-sm scroll-mt-24" aria-labelledby="h-acara">
+		<section id="sec-acara" class={activeSection === 'sec-acara' ? 'card bg-base-100 border border-base-300 shadow-sm scroll-mt-24' : 'hidden'} aria-labelledby="h-acara">
 			<div class="card-body p-5 sm:p-6 gap-4">
 				<h2 id="h-acara" class="card-title text-lg">Acara</h2>
 
@@ -302,7 +315,7 @@
 		</section>
 
 		<!-- Media -->
-		<section id="sec-media" class="card bg-base-100 border border-base-300 shadow-sm scroll-mt-24" aria-labelledby="h-media">
+		<section id="sec-media" class={activeSection === 'sec-media' ? 'card bg-base-100 border border-base-300 shadow-sm scroll-mt-24' : 'hidden'} aria-labelledby="h-media">
 			<div class="card-body p-5 sm:p-6 gap-4">
 				<h2 id="h-media" class="card-title text-lg">Media</h2>
 				<p class="text-sm text-base-content/60">
@@ -346,7 +359,7 @@
 		</section>
 
 		<!-- Cerita -->
-		<section id="sec-cerita" class="card bg-base-100 border border-base-300 shadow-sm scroll-mt-24" aria-labelledby="h-cerita">
+		<section id="sec-cerita" class={activeSection === 'sec-cerita' ? 'card bg-base-100 border border-base-300 shadow-sm scroll-mt-24' : 'hidden'} aria-labelledby="h-cerita">
 			<div class="card-body p-5 sm:p-6 gap-4">
 				<h2 id="h-cerita" class="card-title text-lg">Cerita</h2>
 
@@ -390,7 +403,7 @@
 		</section>
 
 		<!-- Hadiah -->
-		<section id="sec-hadiah" class="card bg-base-100 border border-base-300 shadow-sm scroll-mt-24" aria-labelledby="h-hadiah">
+		<section id="sec-hadiah" class={activeSection === 'sec-hadiah' ? 'card bg-base-100 border border-base-300 shadow-sm scroll-mt-24' : 'hidden'} aria-labelledby="h-hadiah">
 			<div class="card-body p-5 sm:p-6 gap-4">
 				<h2 id="h-hadiah" class="card-title text-lg">Hadiah</h2>
 				<p class="text-sm text-base-content/60">Rekening hanya ditampilkan, tidak ada alur pembayaran.</p>
@@ -458,7 +471,7 @@
 		</section>
 
 		<!-- RSVP & Tema -->
-		<section id="sec-tema" class="card bg-base-100 border border-base-300 shadow-sm scroll-mt-24" aria-labelledby="h-tema">
+		<section id="sec-tema" class={activeSection === 'sec-tema' ? 'card bg-base-100 border border-base-300 shadow-sm scroll-mt-24' : 'hidden'} aria-labelledby="h-tema">
 			<div class="card-body p-5 sm:p-6 gap-4">
 				<h2 id="h-tema" class="card-title text-lg">RSVP &amp; Tema</h2>
 				<p class="text-sm text-base-content/70">
