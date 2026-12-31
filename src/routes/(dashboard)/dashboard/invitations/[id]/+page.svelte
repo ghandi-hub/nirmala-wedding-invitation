@@ -104,9 +104,9 @@
 	<!-- Editor tabs: satu bagian dibuka pada satu waktu agar form tetap ringkas. -->
 	<div class="tabs tabs-border border-b border-base-300 overflow-x-auto" role="tablist" aria-label="Bagian editor">
 		{#each sections as section (section.id)}
-			<button type="button" role="tab" class="tab tab-md whitespace-nowrap {activeSection === section.id ? 'tab-active' : ''}" aria-selected={activeSection === section.id} aria-controls={section.id} onclick={() => selectSection(section.id)}>
+			<a href={'#' + section.id} role="tab" class="tab tab-md whitespace-nowrap {activeSection === section.id ? 'tab-active' : ''}" aria-selected={activeSection === section.id} aria-controls={section.id} onclick={() => selectSection(section.id)}>
 				{section.label}
-			</button>
+			</a>
 		{/each}
 	</div>
 
