@@ -155,6 +155,12 @@
 }
 
 @layer components {
+  /* Hover pada catalog/dashboard tidak boleh mengubah tipografi secara permanen. */
+  .ui-app :where(a, button):hover {
+    font-family: inherit;
+    font-style: inherit;
+  }
+
   /* Satu container utama untuk home, catalog, dan dashboard. */
   .app-container {
     width: 100%;
