@@ -63,16 +63,14 @@
 				</div>
 
 				<div class="flex flex-wrap items-center gap-2 sm:gap-3">
-					<span
-						class="status badge badge-md {invitation.status === 'published' ? 'badge-success' : 'badge-warning'} inline-flex items-center h-auto min-h-8 w-fit gap-1 px-3 py-2 font-semibold whitespace-nowrap"
-					>
+					<div class="badge {invitation.status === 'published' ? 'badge-success' : 'badge-warning'} gap-1">
 						{#if invitation.status === 'published'}
-							<svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>
+							<svg aria-hidden="true" class="size-[1em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>
 						{:else}
-							<svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M3 20h3l11-11a2.8 2.8 0 0 0-4-4L2 16v4"/></svg>
+							<svg aria-hidden="true" class="size-[1em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M3 20h3l11-11a2.8 2.8 0 0 0-4-4L2 16v4"/></svg>
 						{/if}
 						{invitation.status === 'published' ? 'Terbit' : 'Draft'}
-					</span>
+					</div>
 
 					<a
 						class="btn btn-outline btn-sm"
