@@ -16,7 +16,8 @@ export const actions: Actions = {
     const db = getDatabase();
     const scope = await db.select({ id: invitations.id }).from(invitations).innerJoin(memberships, eq(memberships.workspaceId, invitations.workspaceId)).where(and(eq(invitations.id, invitationId), eq(memberships.userId, locals.user.id), isNull(invitations.deletedAt)));
     if (!scope[0]) return fail(404, { message: 'Undangan tidak ditemukan.' });
-    const result = await db.update(invitations).set({ deletedAt: new Date(), status: 'draft' }).where(and(eq(invitations.id, invitationId), isNull(invitations.deletedAt))).returning({ id: invitations.id });
+    // Draft yang diarsipkan tetap harus memenuhi constraint publikasi: publishedAt dikosongkan.
+    const result = await db.update(invitations).set({ deletedAt: new Date(), status: 'draft', publishedAt: null }).where(and(eq(invitations.id, invitationId), isNull(invitations.deletedAt))).returning({ id: invitations.id });
     if (!result[0]) return fail(404, { message: 'Undangan tidak ditemukan.' });
     return { message: 'Undangan dipindahkan ke arsip.' };
   }
