@@ -1,9 +1,11 @@
 <script lang="ts">
+	import { goto } from '$app/navigation';
 	import type { PageProps } from './$types';
 	import Badge from '$lib/components/ui/Badge.svelte';
 	import EmptyState from '$lib/components/ui/EmptyState.svelte';
 
 	let { data, form }: PageProps = $props();
+	$effect(() => { if (form?.createdId) void goto(`/dashboard/invitations/${form.createdId}`); });
 
 	let query = $state('');
 	let status = $state<'all' | 'published' | 'draft'>('all');
@@ -29,9 +31,7 @@
 			<p class="text-base-content/70">Semua undangan yang sedang kalian siapkan ada di sini.</p>
 		</div>
 		<!-- CTA disabled: create endpoint not yet available -->
-		<button type="button" class="btn btn-primary" disabled aria-disabled="true" title="Pembuatan undangan baru belum tersedia">
-			Buat undangan
-		</button>
+		<form method="POST" action="?/create"><button type="submit" class="btn btn-primary">Buat undangan</button></form>
 	</header>
 
 	<div class="card bg-base-100 border border-base-300 shadow-sm" role="search">
