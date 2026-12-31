@@ -1,6 +1,6 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { and, desc, eq, isNull } from 'drizzle-orm';
-import { createGuest, regenerateGuest, revokeGuest } from '$lib/server/services/guests';
+import { createGuest, regenerateGuest, revokeGuest, updateGuest } from '$lib/server/services/guests';
 import { listGuestRsvp, listWishes, moderateWish, rsvpSummary } from '$lib/server/services/moderation';
 import { getDatabase } from '$lib/server/db/client';
 import { guests, invitations, memberships, invitationPartners } from '$lib/server/db/schema';
@@ -31,7 +31,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		? await db.select({
 			id: guests.id, displayName: guests.displayName, phone: guests.phone,
 			maxAttendees: guests.maxAttendees, revokedAt: guests.revokedAt
-		}).from(guests).where(eq(guests.invitationId, selected.id)).orderBy(desc(guests.id))
+		}).from(guests).where(and(eq(guests.invitationId, selected.id), isNull(guests.deletedAt))).orderBy(desc(guests.id))
 		: [];
 	const emptySummary = { totalGuests: 0, attendingGuests: 0, notAttendingGuests: 0, unansweredGuests: 0, attendingCount: 0 };
 	const summary = selected ? await rsvpSummary(db, userId, selected.id) : null;
@@ -70,6 +70,19 @@ async function shareResult(url: URL, result: { guestId: string; slug: string; to
 }
 
 export const actions: Actions = {
+	edit: async ({ request, locals }) => {
+		const form = await request.formData();
+		const result = await updateGuest(getDatabase(), locals.user!.id, single(form.get('guestId')), {
+			name: form.get('displayName'), phone: form.get('phone') ?? '', maxAttendees: form.get('maxAttendees')
+		});
+		return result.ok ? { message: 'Data tamu diperbarui.' } : fail(result.status, { message: result.message });
+	},
+	delete: async ({ request, locals }) => {
+		const form = await request.formData();
+		if (single(form.get('confirmDelete')) !== 'yes') return fail(400, { message: 'Konfirmasi penghapusan diperlukan.' });
+		const result = await updateGuest(getDatabase(), locals.user!.id, single(form.get('guestId')), 'delete');
+		return result.ok ? { message: 'Tamu dihapus dari daftar. Riwayat RSVP dan ucapan tetap disimpan.' } : fail(result.status, { message: result.message });
+	},
 	create: async ({ request, locals, url }) => {
 		const form = await request.formData();
 		const result = await createGuest(getDatabase(), locals.user!.id,

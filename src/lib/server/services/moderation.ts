@@ -35,11 +35,13 @@ export async function rsvpSummary(
 	const [row] = await db.select({
 		attendingGuests: count(rsvps.guestId),
 		attendingCount: sql<number>`coalesce(sum(${rsvps.attendeeCount}), 0)`
-	}).from(rsvps).where(and(eq(rsvps.invitationId, invitationId), eq(rsvps.attending, true)));
+	}).from(rsvps).innerJoin(guests, and(eq(guests.id, rsvps.guestId), eq(guests.invitationId, rsvps.invitationId)))
+		.where(and(eq(rsvps.invitationId, invitationId), eq(rsvps.attending, true), isNull(guests.deletedAt)));
 	const [notAttending] = await db.select({ value: count(rsvps.guestId) }).from(rsvps)
-		.where(and(eq(rsvps.invitationId, invitationId), eq(rsvps.attending, false)));
+		.innerJoin(guests, and(eq(guests.id, rsvps.guestId), eq(guests.invitationId, rsvps.invitationId)))
+		.where(and(eq(rsvps.invitationId, invitationId), eq(rsvps.attending, false), isNull(guests.deletedAt)));
 	const [total] = await db.select({ value: count(guests.id) }).from(guests)
-		.where(eq(guests.invitationId, invitationId));
+		.where(and(eq(guests.invitationId, invitationId), isNull(guests.deletedAt)));
 	const attendingGuests = Number(row?.attendingGuests ?? 0);
 	const notAttendingGuests = Number(notAttending?.value ?? 0);
 	const totalGuests = Number(total?.value ?? 0);
@@ -111,6 +113,6 @@ export async function listGuestRsvp(
 	return db.select({ id: guests.id, attending: rsvps.attending, attendeeCount: rsvps.attendeeCount })
 		.from(guests)
 		.leftJoin(rsvps, and(eq(rsvps.invitationId, guests.invitationId), eq(rsvps.guestId, guests.id)))
-		.where(eq(guests.invitationId, invitationId))
+		.where(and(eq(guests.invitationId, invitationId), isNull(guests.deletedAt)))
 		.orderBy(desc(guests.id));
 }

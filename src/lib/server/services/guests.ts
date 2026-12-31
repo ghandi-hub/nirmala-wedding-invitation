@@ -1,7 +1,7 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { and, eq, isNull } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
-import { guests, invitations, memberships, users } from '../db/schema';
+import { guests, invitations, memberships, rsvps, users } from '../db/schema';
 import { normalizePhone } from '../../domain/whatsapp';
 
 const hash = (value: string) => createHash('sha256').update(value).digest('hex');
@@ -63,7 +63,7 @@ export async function revokeGuest(db: NodePgDatabase, userId: string, guestId: s
 		.innerJoin(memberships, eq(memberships.workspaceId, invitations.workspaceId))
 		.innerJoin(users, eq(users.id, memberships.userId))
 		.where(and(eq(guests.id, guestId), eq(memberships.userId, userId),
-			isNull(users.disabledAt), isNull(invitations.deletedAt)));
+			isNull(users.disabledAt), isNull(invitations.deletedAt), isNull(guests.deletedAt)));
 	if (!row) return guestMissing;
 	await db.update(guests).set({ revokedAt: new Date() })
 		.where(and(eq(guests.id, guestId), isNull(guests.revokedAt)));
@@ -81,12 +81,43 @@ export async function regenerateGuest(db: NodePgDatabase, userId: string, guestI
 			.innerJoin(memberships, eq(memberships.workspaceId, invitations.workspaceId))
 			.innerJoin(users, eq(users.id, memberships.userId))
 			.where(and(eq(guests.id, guestId), eq(memberships.userId, userId),
-				isNull(users.disabledAt), isNull(invitations.deletedAt)))
+				isNull(users.disabledAt), isNull(invitations.deletedAt), isNull(guests.deletedAt)))
 			.for('update');
 		if (!row) return guestMissing;
 		// Rotating the hash kills the old link at once; a revoked guest becomes active again.
 		await tx.update(guests).set({ tokenHash: hash(token), revokedAt: null, ...(phone !== undefined ? { phone: phone || null } : {}) })
 			.where(eq(guests.id, guestId));
 		return { ok: true, token, slug: row.slug, guestId };
+	});
+}
+
+// Archive guests so RSVP and wish history remain available for audit.
+export async function updateGuest(
+	db: NodePgDatabase, userId: string, guestId: string,
+	input: { name: unknown; phone: unknown; maxAttendees: unknown } | 'delete'
+): Promise<{ ok: true } | GuestFailure> {
+	const name = input === 'delete' ? '' : validName(input.name);
+	const phone = input === 'delete' ? '' : typeof input.phone === 'string' ? normalizePhone(input.phone) : null;
+	const max = input === 'delete' ? 1 : validAttendees(input.maxAttendees);
+	if (input !== 'delete' && (!name || phone === null || max === null)) {
+		return { ok: false, status: 400, message: 'Periksa nama, nomor WhatsApp, dan batas kehadiran.' };
+	}
+	return db.transaction(async tx => {
+		const [row] = await tx.select({ id: guests.id }).from(guests)
+			.innerJoin(invitations, eq(invitations.id, guests.invitationId))
+			.innerJoin(memberships, eq(memberships.workspaceId, invitations.workspaceId))
+			.innerJoin(users, eq(users.id, memberships.userId))
+			.where(and(eq(guests.id, guestId), eq(memberships.userId, userId), isNull(users.disabledAt),
+				isNull(invitations.deletedAt), isNull(guests.deletedAt))).for('update', { of: guests });
+		if (!row) return guestMissing;
+		if (input === 'delete') {
+			const now = new Date();
+			await tx.update(guests).set({ deletedAt: now, revokedAt: now }).where(eq(guests.id, guestId));
+		} else {
+			const [response] = await tx.select({ count: rsvps.attendeeCount }).from(rsvps).where(eq(rsvps.guestId, guestId));
+			if (response && response.count > max!) return { ok: false, status: 400, message: 'Batas lebih kecil dari jumlah hadir yang sudah dikonfirmasi.' };
+			await tx.update(guests).set({ displayName: name!, phone: phone || null, maxAttendees: max! }).where(eq(guests.id, guestId));
+		}
+		return { ok: true };
 	});
 }

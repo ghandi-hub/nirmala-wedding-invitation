@@ -6,7 +6,8 @@
 	import Dialog from '$lib/components/ui/Dialog.svelte';
 	import EmptyState from '$lib/components/ui/EmptyState.svelte';
 	import ContactPicker from '$lib/components/ui/ContactPicker.svelte';
-	import { MessageCircle, Link2Off, RefreshCw } from '@lucide/svelte';
+	import { MessageCircle, Link2Off, RefreshCw, EllipsisVertical, Pencil, Trash2 } from '@lucide/svelte';
+	import { tick } from 'svelte';
 	import { invitationMessage, normalizePhone, whatsappLink } from '$lib/domain/whatsapp';
 
 	let { data, form }: PageProps = $props();
@@ -22,6 +23,44 @@
 	let shareTarget = $state<{ id: string; name: string } | null>(null);
 	let sharePhone = $state('');
 	let messagePhone = $state('');
+	type Guest = (typeof data.guests)[number];
+	let menuGuest = $state<Guest | null>(null);
+	let menuElement = $state<HTMLDivElement>();
+	let menuOpen = $state(false);
+	let menuTrigger: HTMLButtonElement | null = null;
+	let editTarget = $state<Guest | null>(null);
+	let editName = $state('');
+	let editPhone = $state('');
+	let editMax = $state(1);
+	let deleteTarget = $state<Guest | null>(null);
+
+	async function openMenu(event: MouseEvent, guest: Guest) {
+		const trigger = event.currentTarget as HTMLButtonElement;
+		if (menuOpen && menuGuest?.id === guest.id) { closeMenu(); return; }
+		if (menuOpen) menuElement?.hidePopover();
+		menuTrigger = trigger;
+		menuGuest = guest;
+		await tick();
+		if (!menuElement) return;
+		menuElement.showPopover();
+		menuOpen = true;
+		const rect = trigger.getBoundingClientRect();
+		const width = menuElement.offsetWidth;
+		const height = menuElement.offsetHeight;
+		menuElement.style.left = Math.max(8, Math.min(rect.right - width, window.innerWidth - width - 8)) + 'px';
+		menuElement.style.top = Math.max(8, rect.bottom + height + 8 > window.innerHeight
+			? rect.top - height - 6 : rect.bottom + 6) + 'px';
+		menuElement.querySelector('button')?.focus();
+	}
+	function closeMenu() {
+		if (menuElement?.matches(':popover-open')) menuElement.hidePopover();
+		menuOpen = false;
+		menuTrigger?.focus();
+	}
+	function editGuest(guest: Guest) {
+		closeMenu(); editTarget = guest; editName = guest.displayName;
+		editPhone = guest.phone ?? ''; editMax = guest.maxAttendees;
+	}
 
 	const hasLink = $derived(Boolean(form?.personalLink));
 	$effect(() => {
@@ -51,33 +90,37 @@
 	}
 </script>
 
-{#snippet guestActions(guest: (typeof data.guests)[number])}
-	<div class="flex items-center gap-2">
-		{#if !guest.revokedAt}
-			<span class="tooltip tooltip-top" data-tip="Kirim via WhatsApp">
-			<button type="button" class="btn btn-sm btn-square btn-outline text-success"
-				aria-label={'Kirim via WhatsApp untuk ' + guest.displayName}
-				onclick={() => { shareTarget = { id: guest.id, name: guest.displayName }; sharePhone = guest.phone ?? ''; }}>
-				<MessageCircle size={18} aria-hidden="true" />
-			</button>
-			</span>
-			<span class="tooltip tooltip-top" data-tip="Cabut tautan personal">
-			<button type="button" class="btn btn-sm btn-square btn-ghost text-error"
-				aria-label={'Cabut tautan personal ' + guest.displayName}
-				onclick={() => (revokeTarget = { id: guest.id, name: guest.displayName })}>
-				<Link2Off size={18} aria-hidden="true" />
-			</button>
-			</span>
-		{/if}
-		<span class="tooltip tooltip-top" data-tip="Buat tautan personal baru">
-		<button type="button" class="btn btn-sm btn-square btn-ghost"
-			aria-label={'Buat tautan personal baru untuk ' + guest.displayName}
-			onclick={() => (regenerateTarget = { id: guest.id, name: guest.displayName })}>
-			<RefreshCw size={18} aria-hidden="true" />
-		</button>
-		</span>
-	</div>
+{#snippet guestActions(guest: Guest)}
+  <button type="button" class="btn btn-sm btn-square btn-ghost"
+    aria-label={'Aksi untuk ' + guest.displayName} aria-haspopup="true" aria-controls="guest-actions-menu"
+    aria-expanded={menuOpen && menuGuest?.id === guest.id} onclick={(event) => openMenu(event, guest)}>
+    <EllipsisVertical size={19} aria-hidden="true" />
+  </button>
 {/snippet}
+
+<div id="guest-actions-menu" bind:this={menuElement} popover="auto" class="guest-actions-popover"
+  ontoggle={() => { menuOpen = menuElement?.matches(':popover-open') ?? false; }}>
+  {#if menuGuest}
+    <p class="px-3 py-2 text-xs font-semibold text-base-content/60 break-words">{menuGuest.displayName}</p>
+    {#if !menuGuest.revokedAt}
+      <button type="button" onclick={() => { const guest = menuGuest!; closeMenu(); shareTarget = { id: guest.id, name: guest.displayName }; sharePhone = guest.phone ?? ''; }}>
+        <MessageCircle size={17} class="text-success" /> Kirim WhatsApp
+      </button>
+    {/if}
+    <button type="button" onclick={() => editGuest(menuGuest!)}><Pencil size={17} /> Edit tamu</button>
+    <button type="button" onclick={() => { const guest = menuGuest!; closeMenu(); regenerateTarget = { id: guest.id, name: guest.displayName }; }}>
+      <RefreshCw size={17} /> Buat tautan baru
+    </button>
+    {#if !menuGuest.revokedAt}
+      <button type="button" onclick={() => { const guest = menuGuest!; closeMenu(); revokeTarget = { id: guest.id, name: guest.displayName }; }}>
+        <Link2Off size={17} /> Cabut tautan
+      </button>
+    {/if}
+    <button type="button" class="text-error" onclick={() => { const guest = menuGuest!; closeMenu(); deleteTarget = guest; }}>
+      <Trash2 size={17} /> Hapus tamu
+    </button>
+  {/if}
+</div>
 
 <div class="space-y-6 min-w-0">
 	<header class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
@@ -312,6 +355,39 @@
 	</form>
 </Dialog>
 
+<Dialog open={Boolean(editTarget)} title="Edit tamu" onclose={() => (editTarget = null)}>
+	<form method="POST" action="?/edit" class="space-y-4">
+		<input type="hidden" name="guestId" value={editTarget?.id ?? ''} />
+		<label class="form-control gap-2" for="edit-guest-name">
+			<span class="label-text">Nama tamu</span>
+			<input id="edit-guest-name" class="input input-bordered w-full" name="displayName" bind:value={editName} minlength="1" maxlength="160" required />
+		</label>
+		<label class="form-control gap-2" for="edit-guest-phone">
+			<span class="label-text">Nomor WhatsApp (opsional)</span>
+			<input id="edit-guest-phone" class="input input-bordered w-full" name="phone" type="tel" bind:value={editPhone} />
+		</label>
+		<ContactPicker onpick={(name, phone) => { if (name) editName = name.slice(0, 160); editPhone = phone; }} />
+		<label class="form-control gap-2" for="edit-guest-max">
+			<span class="label-text">Maksimal hadir</span>
+			<input id="edit-guest-max" class="input input-bordered w-full" type="number" name="maxAttendees" bind:value={editMax} min="1" max="20" required />
+		</label>
+		<div class="modal-action">
+			<Button variant="ghost" onclick={() => (editTarget = null)}>Batal</Button>
+			<Button type="submit" variant="primary">Simpan perubahan</Button>
+		</div>
+	</form>
+</Dialog>
+
+<Dialog open={Boolean(deleteTarget)} title="Hapus tamu?" onclose={() => (deleteTarget = null)}>
+	<p class="text-sm">Tamu <strong>{deleteTarget?.displayName}</strong> akan dihapus dari daftar dan tautannya dinonaktifkan. Riwayat RSVP dan ucapan tetap disimpan.</p>
+	<form method="POST" action="?/delete" class="modal-action">
+		<input type="hidden" name="guestId" value={deleteTarget?.id ?? ''} />
+		<input type="hidden" name="confirmDelete" value="yes" />
+		<Button variant="ghost" onclick={() => (deleteTarget = null)}>Batal</Button>
+		<Button type="submit" variant="danger">Hapus tamu</Button>
+	</form>
+</Dialog>
+
 <!-- Revoke confirmation modal -->
 <Dialog open={Boolean(revokeTarget)} title="Cabut tautan tamu?" onclose={() => (revokeTarget = null)}>
 	<p class="text-sm text-base-content/70">
@@ -323,6 +399,36 @@
 		<Button type="submit" variant="danger">Ya, cabut</Button>
 	</form>
 </Dialog>
+
+<style>
+	.guest-actions-popover {
+		position: fixed;
+		inset: auto;
+		margin: 0;
+		width: 220px;
+		padding: 6px;
+		border: 1px solid var(--color-base-300);
+		border-radius: 12px;
+		background: var(--color-base-100);
+		color: var(--color-base-content);
+		box-shadow: 0 8px 24px #25190f26;
+	}
+	.guest-actions-popover button {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		width: 100%;
+		padding: 9px 12px;
+		border-radius: 7px;
+		text-align: left;
+		font-size: 0.875rem;
+		cursor: pointer;
+	}
+	.guest-actions-popover button:hover,
+	.guest-actions-popover button:focus-visible {
+		background: var(--color-base-200);
+	}
+</style>
 
 <!-- Regenerate confirmation modal -->
 <Dialog open={Boolean(regenerateTarget)} title="Buat tautan baru?" onclose={() => (regenerateTarget = null)}>
