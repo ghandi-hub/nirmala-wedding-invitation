@@ -1,0 +1,2 @@
+ALTER TABLE "invitation_events" DROP CONSTRAINT "events_kind";--> statement-breakpoint
+ALTER TABLE "invitation_events" ADD CONSTRAINT "events_kind" CHECK ("invitation_events"."kind" IN ('akad','resepsi','unduh-mantu','other'));

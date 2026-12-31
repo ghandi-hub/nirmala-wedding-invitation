@@ -1,193 +1,122 @@
-import { createHash } from 'node:crypto';
 import { error, fail } from '@sveltejs/kit';
 import { and, eq, isNull } from 'drizzle-orm';
 import { getDatabase } from '$lib/server/db/client';
-import {
-	giftAccounts, invitationEvents, invitationPartners, invitations, invitationStories, memberships,
-	themes, themeVersions
-} from '$lib/server/db/schema';
-import { sessionCookie } from '$lib/server/auth/session';
-import { listThemes } from '$lib/themes/registry';
-import { updateInvitation } from '$lib/server/services/editor';
-import {
-	createEvent, deleteEvent, createStory, deleteStory, upsertGift, deleteGift, upsertPartner
-} from '$lib/server/services/content';
-import { uploadInvitationMedia } from '$lib/server/services/media';
+import { invitations, memberships, users } from '$lib/server/db/schema';
+import { loadStudio, saveStudio, studioReady } from '$lib/server/services/studio';
+import { discardUnlinkedUpload, uploadInvitationMedia } from '$lib/server/services/media';
 import { publishInvitation, unpublishInvitation } from '$lib/server/services/lifecycle';
-import { selectTheme } from '$lib/server/services/theme-selection';
-import type { PageServerLoad, Actions } from './$types';
+import { studioStateSchema, storySchema } from '$lib/domain/studio-state';
+import type { Actions, PageServerLoad } from './$types';
+
+async function owned(db: ReturnType<typeof getDatabase>, userId: string, id: string) {
+  const [row] = await db.select({ id: invitations.id, status: invitations.status,
+    revision: invitations.revision, draft: invitations.studioDraft }).from(invitations)
+    .innerJoin(memberships, eq(memberships.workspaceId, invitations.workspaceId))
+    .innerJoin(users, eq(users.id, memberships.userId))
+    .where(and(eq(invitations.id, id), eq(memberships.userId, userId), isNull(users.disabledAt), isNull(invitations.deletedAt)));
+  return row;
+}
 
 export const load: PageServerLoad = async ({ locals, params }) => {
-	if (!locals.user?.id) error(403, 'Akses ditolak');
-	const db = getDatabase();
-	const [row] = await db.select({
-		id: invitations.id, title: invitations.title, slug: invitations.slug, status: invitations.status,
-		revision: invitations.revision, closingText: invitations.closingText,
-		rsvpEnabled: invitations.rsvpEnabled, wishesEnabled: invitations.wishesEnabled
-	}).from(invitations)
-		.innerJoin(memberships, eq(memberships.workspaceId, invitations.workspaceId))
-		.where(and(eq(memberships.userId, locals.user.id), eq(invitations.id, params.id), isNull(invitations.deletedAt)));
-	if (!row) error(404, 'Undangan tidak ditemukan');
-	const [partners, events, stories, gifts, themeRows] = await Promise.all([
-		db.select().from(invitationPartners).where(eq(invitationPartners.invitationId, row.id)).orderBy(invitationPartners.position),
-		db.select().from(invitationEvents).where(eq(invitationEvents.invitationId, row.id)).orderBy(invitationEvents.startsAt),
-		db.select().from(invitationStories).where(eq(invitationStories.invitationId, row.id)).orderBy(invitationStories.position),
-		db.select().from(giftAccounts).where(eq(giftAccounts.invitationId, row.id)).orderBy(giftAccounts.position),
-		db.select({ slug: themes.slug, version: themeVersions.version })
-			.from(invitations)
-			.innerJoin(themeVersions, eq(themeVersions.id, invitations.themeVersionId))
-			.innerJoin(themes, eq(themes.id, themeVersions.themeId))
-			.where(eq(invitations.id, row.id))
-	]);
-	const current = themeRows[0];
-	const availableThemes = listThemes()
-		.filter((t) => t.available)
-		.map((t) => ({ slug: t.slug, displayName: t.displayName, version: t.version }));
-	return {
-		invitation: {
-			...row,
-			themeSlug: current?.slug ?? null,
-			themeVersion: current?.version ?? null
-		},
-		themes: availableThemes,
-		partners: partners.map((p) => ({ id: p.id, position: p.position, displayName: p.displayName, fullName: p.fullName, profile: p.profile, familyText: p.familyText })),
-		events: events.map((e) => ({ id: e.id, kind: e.kind, title: e.title, venue: e.venue, address: e.address, timeZone: e.timeZone, startsAt: e.startsAt.toISOString(), endsAt: e.endsAt?.toISOString() ?? null, mapUrl: e.mapUrl })),
-		stories: stories.map((s) => ({ id: s.id, title: s.title, body: s.body, occurredOn: s.occurredOn })),
-		gifts: gifts.map((g) => ({ id: g.id, position: g.position, provider: g.provider, accountName: g.accountName, accountNumber: g.accountNumber, visible: g.visible }))
-	};
+  if (!locals.user) error(403, 'Akses ditolak.');
+  const db = getDatabase();
+  const row = await owned(db, locals.user.id, params.id);
+  if (!row) error(404, 'Undangan tidak ditemukan.');
+  return { invitation: { id: row.id }, studio: await loadStudio(db, row.id) };
 };
 
 export const actions: Actions = {
-	edit: async ({ locals, params, request }) => {
-		const form = await request.formData();
-		const db = getDatabase();
-		const [scope] = await db.select({ workspaceId: invitations.workspaceId }).from(invitations)
-			.where(eq(invitations.id, params.id));
-		if (!scope) return fail(404, { message: 'Undangan tidak ditemukan.' });
-		const result = await updateInvitation(db, locals.user!.id, scope.workspaceId, params.id, {
-			title: String(form.get('title') ?? ''),
-			closingText: String(form.get('closingText') ?? ''),
-			rsvpEnabled: form.get('rsvpEnabled') === 'on',
-			wishesEnabled: form.get('wishesEnabled') === 'on',
-			revision: Number(form.get('revision') ?? 1),
-			partnerOne: String(form.get('partnerOne') ?? ''),
-			partnerTwo: String(form.get('partnerTwo') ?? '')
-		});
-		if (!result.ok) return fail(result.status, { message: result.message });
-		return { message: 'Undangan disimpan. Revisi ' + result.revision + '.', ok: true };
-	},
-	publish: async ({ locals, params, request }) => {
-		const form = await request.formData();
-		if (form.get('confirm') !== 'yes') return fail(400, { message: 'Centang konfirmasi sebelum menerbitkan.' });
-		const result = await publishInvitation(getDatabase(), locals.user!.id, params.id);
-		if (!result.ok) return fail(result.status, { message: result.message });
-		return { message: 'Undangan terbit. Tautan publik sekarang aktif. Revisi ' + result.revision + '.', ok: true };
-	},
-	unpublish: async ({ locals, params, request }) => {
-		const form = await request.formData();
-		if (form.get('confirm') !== 'yes') return fail(400, { message: 'Centang konfirmasi sebelum membatalkan publikasi.' });
-		const result = await unpublishInvitation(getDatabase(), locals.user!.id, params.id);
-		if (!result.ok) return fail(result.status, { message: result.message });
-		return { message: 'Undangan dibatalkan publikasi. Kembali ke mode draft. Revisi ' + result.revision + '.', ok: true };
-	},
-	add_partner: async ({ locals, params, request }) => {
-		const form = await request.formData();
-		const result = await upsertPartner(getDatabase(), locals.user!.id, params.id, {
-			position: Number(form.get('position') ?? '1'),
-			displayName: String(form.get('displayName') ?? ''),
-			fullName: String(form.get('fullName') ?? ''),
-			profile: String(form.get('profile') ?? ''),
-			familyText: String(form.get('familyText') ?? '')
-		});
-		if (!result.ok) return fail(result.status, { message: result.message });
-		return { message: 'Mitra disimpan.', ok: true };
-	},
-	add_event: async ({ locals, params, request }) => {
-		const form = await request.formData();
-		const result = await createEvent(getDatabase(), locals.user!.id, params.id, {
-			kind: String(form.get('kind') ?? 'akad'),
-			title: String(form.get('title') ?? ''),
-			startsAt: String(form.get('startsAt') ?? ''),
-			endsAt: String(form.get('endsAt') ?? ''),
-			timeZone: String(form.get('timeZone') ?? 'Asia/Jakarta'),
-			venue: String(form.get('venue') ?? ''),
-			address: String(form.get('address') ?? ''),
-			mapUrl: String(form.get('mapUrl') ?? '')
-		});
-		if (!result.ok) return fail(result.status, { message: result.message });
-		return { message: 'Acara ditambahkan.', ok: true };
-	},
-	delete_event: async ({ locals, params, request }) => {
-		const form = await request.formData();
-		const result = await deleteEvent(getDatabase(), locals.user!.id, params.id, String(form.get('eventId')));
-		if (!result.ok) return fail(result.status, { message: result.message });
-		return { message: 'Acara dihapus.', ok: true };
-	},
-	add_story: async ({ locals, params, request }) => {
-		const form = await request.formData();
-		const result = await createStory(getDatabase(), locals.user!.id, params.id, {
-			title: String(form.get('title') ?? ''),
-			body: String(form.get('body') ?? ''),
-			occurredOn: String(form.get('occurredOn') ?? '')
-		});
-		if (!result.ok) return fail(result.status, { message: result.message });
-		return { message: 'Cerita ditambahkan.', ok: true };
-	},
-	delete_story: async ({ locals, params, request }) => {
-		const form = await request.formData();
-		const result = await deleteStory(getDatabase(), locals.user!.id, params.id, String(form.get('storyId')));
-		if (!result.ok) return fail(result.status, { message: result.message });
-		return { message: 'Cerita dihapus.', ok: true };
-	},
-	add_gift: async ({ locals, params, request }) => {
-		const form = await request.formData();
-		const result = await upsertGift(getDatabase(), locals.user!.id, params.id, {
-			position: Number(form.get('position') ?? '1'),
-			provider: String(form.get('provider') ?? ''),
-			accountName: String(form.get('accountName') ?? ''),
-			accountNumber: String(form.get('accountNumber') ?? ''),
-			visible: form.get('visible') === 'on'
-		});
-		if (!result.ok) return fail(result.status, { message: result.message });
-		return { message: 'Rekening hadiah disimpan.', ok: true };
-	},
-	delete_gift: async ({ locals, params, request }) => {
-		const form = await request.formData();
-		const result = await deleteGift(getDatabase(), locals.user!.id, params.id, String(form.get('giftId')));
-		if (!result.ok) return fail(result.status, { message: result.message });
-		return { message: 'Rekening hadiah dihapus.', ok: true };
-	},
-	select_theme: async ({ locals, params, request, cookies }) => {
-		if (!locals.user?.id) return fail(403, { message: 'Akses dashboard ditolak.' });
-		const token = cookies.get(sessionCookie);
-		if (!token) return fail(403, { message: 'Sesi tidak ditemukan.' });
-		const form = await request.formData();
-		const db = getDatabase();
-		const [scope] = await db.select({ workspaceId: invitations.workspaceId, revision: invitations.revision })
-			.from(invitations).where(and(eq(invitations.id, params.id), isNull(invitations.deletedAt)));
-		if (!scope) return fail(404, { message: 'Undangan tidak ditemukan.' });
-		const result = await selectTheme(db, createHash('sha256').update(token).digest('hex'), {
-			workspaceId: scope.workspaceId,
-			invitationId: params.id,
-			revision: Number(form.get('revision') ?? scope.revision),
-			slug: String(form.get('slug') ?? ''),
-			version: String(form.get('version') ?? ''),
-			confirmedUnsupported: form.getAll('confirmedUnsupported').map(String)
-		});
-		if (!result.ok) return fail(result.status, { message: result.message, unsupported: result.unsupported ?? [] });
-		return { message: 'Tema disimpan. Konten bersama tetap utuh. Revisi ' + result.revision + '.', ok: true };
-	},
-	upload: async ({ locals, params, request }) => {
-		if (!locals.user?.id) return fail(403, { message: 'Akses dashboard ditolak.' });
-		const form = await request.formData();
-		const file = form.get('file');
-		let result;
-		try {
-			result = await uploadInvitationMedia(getDatabase(), locals.user.id, params.id, file as File, String(form.get('role') ?? ''), Number(form.get('position') ?? 0), String(form.get('altText') ?? ''));
-		} catch (error) {
-			console.error({ event: 'media_upload_failed', error: error instanceof Error ? error.message : 'unknown' });
-			return fail(500, { message: 'Media gagal disimpan. Periksa object storage dan coba lagi.' });
-		}
-		return result.ok ? { message: 'Media berhasil diunggah.' } : fail(result.status, { message: result.message });
-	}
+  save_studio: async ({ locals, params, request }) => {
+    if (!locals.user) return fail(403, { message: 'Akses ditolak.' });
+    const form = await request.formData();
+    let input: unknown;
+    try { input = JSON.parse(String(form.get('state') ?? '')); }
+    catch { return fail(400, { message: 'Data editor tidak valid.' }); }
+    const result = await saveStudio(getDatabase(), locals.user.id, params.id, Number(form.get('revision')), input);
+    return result.ok ? result : fail(409, { message: result.message });
+  },
+  asset: async ({ locals, params, request }) => {
+    if (!locals.user) return fail(403, { message: 'Akses ditolak.' });
+    const form = await request.formData();
+    try {
+      const result = await uploadInvitationMedia(getDatabase(), locals.user.id, params.id, form.get('file') as File, 'asset', 0);
+      return result.ok ? { id: result.assetId, url: '/media/' + result.assetId } : fail(result.status, { message: result.message });
+    } catch {
+      return fail(500, { message: 'Media gagal diunggah ke MinIO.' });
+    }
+  },
+  image_asset: async ({ locals, params, request }) => {
+    if (!locals.user) return fail(403, { message: 'Akses ditolak.' });
+    const db = getDatabase();
+    const owner = await owned(db, locals.user.id, params.id);
+    if (!owner) return fail(404, { message: 'Undangan tidak ditemukan.' });
+    const form = await request.formData();
+    const file = form.get('file');
+    const slot = String(form.get('slot') ?? '');
+    const revision = Number(form.get('revision'));
+    if (!(file instanceof File) || !['image/jpeg', 'image/png', 'image/webp'].includes(file.type) ||
+          !['cover', 'partner1', 'partner2', 'gallery', 'story'].includes(slot)) {
+      return fail(400, { message: 'Foto atau tujuan unggahan tidak valid.' });
+    }
+    if (!Number.isInteger(revision) || owner.revision !== revision) {
+      return fail(409, { message: 'Undangan berubah. Muat ulang editor sebelum mengunggah.' });
+    }
+    const draft = await loadStudio(db, params.id);
+    if (!draft || (slot === 'gallery' && draft.state.content.gallery.length >= 100)) {
+      return fail(400, { message: 'Galeri penuh atau undangan tidak tersedia.' });
+    }
+      let storyInput: ReturnType<typeof storySchema.parse> | undefined;
+      if (slot === 'story') {
+        try { storyInput = storySchema.parse(JSON.parse(String(form.get('story') ?? ''))); }
+        catch { return fail(400, { message: 'Cerita tidak valid.' }); }
+        if (!storyInput.id || (!draft.state.content.stories.some(s => s.id === storyInput?.id) &&
+          draft.state.content.stories.length >= 100)) return fail(400, { message: 'Cerita tidak valid atau sudah penuh.' });
+      }
+    let uploaded: { assetId: string } | undefined;
+    try {
+      const result = await uploadInvitationMedia(db, locals.user.id, params.id, file, 'asset', 0);
+      if (!result.ok) return fail(result.status, { message: result.message });
+      uploaded = result;
+      const url = '/media/' + result.assetId;
+      const content = draft.state.content;
+      if (slot === 'cover') {
+        content.hero.coverMediaId = result.assetId; content.hero.coverUrl = url;
+      } else if (slot === 'partner1' || slot === 'partner2') {
+        content.couple[slot].photoMediaId = result.assetId; content.couple[slot].photoUrl = url;
+        } else if (slot === 'story' && storyInput) {
+          let story = content.stories.find(s => s.id === storyInput!.id);
+          if (!story) {
+            story = { id: storyInput.id, title: storyInput.title, body: storyInput.body, occurredOn: storyInput.occurredOn };
+            content.stories.push(story);
+          }
+          story.photoMediaId = result.assetId; story.photoUrl = url;
+        } else {
+        content.gallery.push({ mediaId: result.assetId, url, sortOrder: content.gallery.length + 1, caption: '' });
+      }
+      const saved = await saveStudio(db, locals.user.id, params.id, revision, draft.state);
+      if (!saved.ok) {
+        await discardUnlinkedUpload(db, params.id, result.assetId).catch(() => undefined);
+        return fail(409, { message: saved.message });
+      }
+      return { id: result.assetId, url, revision: saved.revision };
+    } catch {
+      if (uploaded) await discardUnlinkedUpload(db, params.id, uploaded.assetId).catch(() => undefined);
+      return fail(500, { message: 'Foto gagal diunggah atau disimpan. Silakan coba lagi.' });
+    }
+  },
+  publish_studio: async ({ locals, params }) => {
+    if (!locals.user) return fail(403, { message: 'Akses ditolak.' });
+    const db = getDatabase();
+    const row = await owned(db, locals.user.id, params.id);
+    if (!row) return fail(404, { message: 'Undangan tidak ditemukan.' });
+    if (row.status !== 'published') {
+      const parsed = studioStateSchema.safeParse(row.draft);
+      const problem = parsed.success ? studioReady(parsed.data) : 'Simpan editor terlebih dahulu.';
+      if (problem) return fail(422, { message: problem });
+    }
+    const result = row.status === 'published'
+      ? await unpublishInvitation(db, locals.user.id, params.id, row.revision)
+      : await publishInvitation(db, locals.user.id, params.id, row.revision);
+    return result.ok ? result : fail(result.status, { message: result.message });
+  }
 };

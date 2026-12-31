@@ -134,6 +134,8 @@ export const invitations = pgTable(
 		slug: text('slug').notNull().unique(),
 		title: text('title').notNull(),
 		closingText: text('closing_text'),
+		editorDetails: jsonb('editor_details').$type<Record<string, unknown>>().notNull().default({}),
+		studioDraft: jsonb('studio_draft').$type<Record<string, unknown>>(),
 		status: text('status', { enum: ['draft', 'published'] })
 			.notNull()
 			.default('draft'),
@@ -237,7 +239,7 @@ export const invitationEvents = pgTable(
 	{
 		id: id(),
 		invitationId: invitationId(),
-		kind: text('kind', { enum: ['akad', 'resepsi', 'other'] }).notNull(),
+		kind: text('kind', { enum: ['akad', 'resepsi', 'unduh-mantu', 'other'] }).notNull(),
 		title: text('title').notNull(),
 		startsAt: instant('starts_at').notNull(),
 		endsAt: instant('ends_at'),
@@ -249,7 +251,7 @@ export const invitationEvents = pgTable(
 	(t) => [
 		index('events_invitation_start_idx').on(t.invitationId, t.startsAt),
 		check('events_duration', sql`${t.endsAt} > ${t.startsAt}`),
-		check('events_kind', sql`${t.kind} IN ('akad','resepsi','other')`),
+		check('events_kind', sql`${t.kind} IN ('akad','resepsi','unduh-mantu','other')`),
 		check('events_map_https', sql`${t.mapUrl} LIKE 'https://%'`),
 		...nonEmpty('events', t.title, t.timeZone, t.venue, t.address)
 	]
@@ -275,6 +277,7 @@ export const giftAccounts = pgTable(
 	'gift_accounts',
 	{
 		...orderedContent(),
+		type: text('type', { enum: ['bank', 'ewallet', 'address'] }).notNull().default('bank'),
 		provider: text('provider').notNull(),
 		accountName: text('account_name').notNull(),
 		accountNumber: text('account_number').notNull(),
@@ -290,6 +293,7 @@ export const giftAccounts = pgTable(
 export const mediaAssets = pgTable(
 	'media_assets',
 	{
+		originalName: text('original_name'),
 		id: id(),
 		invitationId: invitationId(),
 		objectKey: text('object_key').notNull().unique(),

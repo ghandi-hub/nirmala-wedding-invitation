@@ -9,3 +9,5 @@ coverage/
 *.log
 .local/
 storage/
+local-assets/
+tests/e2e/screenshots

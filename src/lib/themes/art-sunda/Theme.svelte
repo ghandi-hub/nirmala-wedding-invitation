@@ -3,7 +3,7 @@
   import '@fontsource/playfair-display/latin-700.css';
   import '@fontsource/pinyon-script/latin-400.css';
   import '@fontsource/cormorant-infant/latin-700.css';
-  import { tick, onDestroy, onMount } from 'svelte';
+  import { tick, onDestroy, onMount, untrack } from 'svelte';
   import type { ArtSundaSettings } from './manifest';
   import type { ThemeProps } from '../contract';
   import Audio from '$lib/components/invitation/Audio.svelte';
@@ -11,7 +11,7 @@
   import Details from './Details.svelte';
   import Lower from './Lower.svelte';
 
-  let { invitation, settings, mode }: ThemeProps<ArtSundaSettings> = $props();
+  let { invitation, settings, mode, skipCover = false }: ThemeProps<ArtSundaSettings> = $props();
   let ready = $state(false);
   let motion = $state(false);
   let film = $state<HTMLVideoElement>();
@@ -31,8 +31,8 @@
       film?.pause();
     };
   });
-  let opened = $state(false);
-  let cover = $state(true);
+  let opened = $state(untrack(() => skipCover));
+  let cover = $state(untrack(() => !skipCover));
   let intro = $state<HTMLElement>();
   let audio = $state<ReturnType<typeof Audio>>();
   let timer: ReturnType<typeof setTimeout>;
@@ -40,7 +40,7 @@
 
   function reveal(node: HTMLElement) {
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    if (motion.matches || !('IntersectionObserver' in window)) return;
+    if (motion.matches || !('IntersectionObserver' in window) || !('MutationObserver' in window)) return;
     const observer = new IntersectionObserver(entries => {
       for (const item of entries) {
         if (!item.isIntersecting) continue;
@@ -49,8 +49,28 @@
       }
     });
     node.classList.add("observed");
-    node.querySelectorAll('[data-reveal]').forEach(item => observer.observe(item));
-    return () => observer.disconnect();
+    function visit(element: Element, add: boolean) {
+      const update = (item: Element) => {
+        if (add) {
+          if (!item.classList.contains('enter')) observer.observe(item);
+        } else observer.unobserve(item);
+      };
+      if (element.matches('[data-reveal]')) update(element);
+      element.querySelectorAll('[data-reveal]').forEach(update);
+    }
+    visit(node, true);
+    // The editor can add or remove sections after the invitation has opened.
+    const changes = new MutationObserver(records => {
+      for (const record of records) {
+        if (record.type === 'attributes' && record.target instanceof Element) {
+          visit(record.target, record.target.hasAttribute('data-reveal'));
+        }
+        for (const item of record.removedNodes) if (item instanceof Element) visit(item, false);
+        for (const item of record.addedNodes) if (item instanceof Element) visit(item, true);
+      }
+    });
+    changes.observe(node, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-reveal'] });
+    return () => { changes.disconnect(); observer.disconnect(); };
   }
 
   async function openInvitation() {
@@ -70,7 +90,7 @@
   onDestroy(() => clearTimeout(timer));
 </script>
 
-<main class={{sunda:true, plain:!settings.ornaments}} style:--ink={settings.accentColor}>
+<main class={{sunda:true, plain:!settings.ornaments, 'studio-preview':skipCover}} style:--ink={settings.accentColor}>
   {#if cover}
     <section class={{cover:true, leaving:opened}} inert={opened} aria-label="Sampul">
       <div class="panel">
@@ -78,8 +98,9 @@
           <img src={invitation.cover.src} alt={invitation.cover.alt} width={invitation.cover.width}
             height={invitation.cover.height} fetchpriority="high" onerror={() => failed = true} />
         {/if}
-        <p>The Wedding Of</p>
-        <h1>{invitation.title}</h1>
+        <p>{invitation.editorDetails?.subheadline || 'The Wedding Of'}</p>
+        <h1>{invitation.editorDetails?.headline || invitation.title}</h1>
+        {#if invitation.editorDetails?.dateBadge}<p>{invitation.editorDetails.dateBadge}</p>{/if}
       </div>
       <div class="address">
         <p>Kepada Bapak/Ibu/Saudara/i</p>
@@ -96,21 +117,28 @@
   {/if}
   {#if invitation.audio}<Audio bind:this={audio} src={invitation.audio} />{/if}
   <section class={{hero:true, playing, fallback}} hidden={!opened} tabindex="-1" bind:this={intro} aria-label="Pembukaan">
-    {#if motion && !fallback}
+    {#if motion && !fallback && !skipCover}
       <video bind:this={film} aria-hidden="true" muted playsinline preload="auto"
         src="/themes/art-sunda/opening.mp4" onplaying={() => playing = true}
         onerror={() => fallback = true}></video>
     {/if}
     {#if opened}
-      <p>The Wedding Of</p>
+      <p>{invitation.editorDetails?.subheadline || 'The Wedding Of'}</p>
       {#if invitation.cover && !failed}
         <img src={invitation.cover.src} alt={invitation.cover.alt} width={invitation.cover.width} height={invitation.cover.height} />
       {/if}
-      <h1>{invitation.title}</h1>
+      <h1>{invitation.editorDetails?.headline || invitation.title}</h1>
     {/if}
   </section>
   {#if opened}
     <div {@attach reveal}>
+      {#if invitation.editorDetails?.greeting || invitation.editorDetails?.quote}
+        <section class="opening" aria-label="Salam pembuka">
+          {#if invitation.editorDetails.greeting}<h2>{invitation.editorDetails.greeting}</h2>{/if}
+          {#if invitation.editorDetails.quote}<p>{invitation.editorDetails.quote}</p>{/if}
+          {#if invitation.editorDetails.quoteSource}<p>{invitation.editorDetails.quoteSource}</p>{/if}
+        </section>
+      {/if}
       <Details {invitation} />
       {#if invitation.gallery.length >= 3}<Showcase photos={invitation.gallery} />{/if}
       <Lower {invitation} interactive={mode === "public"} />
@@ -119,6 +147,9 @@
 </main>
 
 <style>
+  .studio-preview .hero :is(p, img, h1) { animation: none !important; }
+  .opening { padding: 40px 24px; background: #f5ece0 var(--paper) center / cover; }
+  .opening p { line-height: 1.6; margin-top: 12px; white-space: pre-line; }
   .sunda {
     --script: 'Pinyon Script', cursive;
     --paper: url('/themes/art-sunda/cover.webp');

@@ -60,3 +60,9 @@ Gunakan indeks B-tree pada FK yang belum tercakup awalan indeks lain, terutama m
 4. **Migrasi.** Phase 1 mendefinisikan skema Drizzle bertahap sesuai modul aktif. Urutan dependensi ialah identitas dan tema, undangan dan konten, lalu akses pratinjau, media dan interaksi. Hasilkan SQL dengan Drizzle Kit, tinjau perubahan dan indeks, simpan di `drizzle/`, uji pada PostgreSQL kosong dan dari versi sebelumnya. Gunakan satu proses migrasi, koneksi privat, pool terbatas, kueri berparameter. Jangan menulis ulang migrasi terpakai. Perubahan destruktif memerlukan persetujuan dan verifikasi pemulihan cadangan.
 5. **Fixture terisolasi.** Siapkan dua workspace dengan admin berbeda, slug fiktif tetap, undangan draft, terbit dan arsip, acara lintas zona, akun hadiah dummy, serta ucapan dengan tiga status. Uji FK lintas undangan, akses lintas workspace, grant kedaluwarsa, penolakan draft, rollback saat editor gagal dan pergantian tema tanpa kehilangan data. Tolak seed bila target bukan basis data lokal atau pengujian yang diizinkan.
 
+# Penyimpanan Studio Editor
+
+`invitations.studio_draft` menyimpan dokumen editor lengkap, termasuk isian yang belum lengkap atau belum digunakan oleh Art Sunda. Saat disimpan, data yang siap ditampilkan diproyeksikan ke tabel pasangan, acara, cerita, hadiah, dan relasi media dalam satu transaksi dengan pemeriksaan revisi dan keanggotaan workspace. Dokumen draft tetap menjadi sumber isian editor saat dibuka kembali.
+
+`media_assets.original_name` menyimpan nama berkas untuk daftar musik. Berkas tetap disimpan di MinIO. Aset yang belum terhubung ke undangan terbit hanya dapat dibaca anggota workspace pemilik.
+

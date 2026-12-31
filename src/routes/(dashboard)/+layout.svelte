@@ -21,9 +21,12 @@
 </script>
 
 <svelte:head>
-	<title>Dashboard · Kembang Undangan</title>
+	<title>Dashboard Â· Kembang Undangan</title>
 </svelte:head>
 
+{#if /^\/dashboard\/invitations\/[^/]+$/.test(pathname)}
+  <div class="ui-app">{@render children()}</div>
+{:else}
 <div class="ui-app drawer lg:drawer-open min-h-svh bg-base-200">
 	<input
 		id="dashboard-drawer"
@@ -120,3 +123,5 @@
 		</aside>
 	</div>
 </div>
+
+{/if}

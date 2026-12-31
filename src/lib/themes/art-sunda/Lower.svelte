@@ -79,6 +79,9 @@
 							<img src={story.photo.src} alt={story.photo.alt} width={story.photo.width}
 								height={story.photo.height} loading="lazy" />
 						{/if}
+						{#if story.occurredOn}
+							<time datetime={story.occurredOn}>{new Intl.DateTimeFormat('id-ID', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(story.occurredOn + 'T00:00:00Z'))}</time>
+						{/if}
 						<h3>{story.title}</h3>
 						<p>{story.body}</p>
 					</article>
@@ -98,10 +101,10 @@
 			{#each invitation.gifts as gift, index (index)}
 				<div class="account">
 					{gift.provider}<br />
-					No. Rekening <span>{gift.accountNumber}</span><br />
+					{gift.type === 'address' ? 'Alamat' : gift.type === 'ewallet' ? 'Nomor e-wallet' : 'No. Rekening'} <span>{gift.accountNumber}</span><br />
 					a.n. <strong>{gift.accountName}</strong>
 					<button type="button" onclick={() => copyAccount(index, gift.accountNumber)}>
-						Salin rekening
+						{gift.type === 'address' ? 'Salin alamat' : 'Salin nomor'}
 						<svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5">
 							<rect x="6" y="2" width="8" height="10" rx="1" /><path d="M4 5H2v9h8" />
 						</svg>
@@ -225,7 +228,7 @@
 
 	.wishes { padding: 30px 15px }
 	.glass { padding: 32px 20px 20px; background: #37261840; backdrop-filter: blur(4px); border: 1px solid #ffffff66; border-radius: 16px }
-	.glass .wayang { filter: brightness(1.8) saturate(.45) }
+	.glass .wayang { filter: drop-shadow(0 1px 2px #24170e99) }
 	blockquote { margin: 15px 0 0; text-align: left; padding: 14px; border-radius: 10px; background: #1c110c80 }
 	footer { background: var(--paper) center/cover; padding: 150px 11% 205px; font-size: 13px }
 	footer img { width: min(100%,250px); height: auto; aspect-ratio: 250/318; border: 2px solid var(--ink); border-radius: 50% 50% 0 0 / 39% 39% 0 0; margin: auto; box-shadow: 0 0 12px #331b1170 }

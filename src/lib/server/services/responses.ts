@@ -4,6 +4,7 @@ import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { z } from 'zod';
 import { guestNameSchema } from '../../domain/guests';
 import { slugSchema } from '../../domain/invitations';
+import { editorDetailsSchema, isRsvpClosed } from '../../domain/editor-details';
 import { guests, invitations, rsvpRequests, rsvps, themes, themeVersions, wishes } from '../db/schema';
 
 type ResponseResult =
@@ -48,7 +49,8 @@ function published(slug: string) {
 // SHARE prevents a concurrent withdrawal or disabling the theme until this write commits.
 async function lockPublished(db: NodePgDatabase, slug: string) {
 	const [row] = await db.select({
-		id: invitations.id, rsvpEnabled: invitations.rsvpEnabled, wishesEnabled: invitations.wishesEnabled
+		id: invitations.id, rsvpEnabled: invitations.rsvpEnabled, wishesEnabled: invitations.wishesEnabled,
+		editorDetails: invitations.editorDetails
 	}).from(invitations)
 		.innerJoin(themeVersions, eq(themeVersions.id, invitations.themeVersionId))
 		.innerJoin(themes, eq(themes.id, themeVersions.themeId))
@@ -89,6 +91,11 @@ export async function submitRsvp(
 		const invitation = await lockPublished(tx, slug);
 		if (!invitation) return unavailable;
 		if (!invitation.rsvpEnabled) return { ok: false, status: 403, message: 'RSVP ditutup.' };
+		const details = editorDetailsSchema.parse(invitation.editorDetails);
+		if (isRsvpClosed(details.rsvpDeadline)) return { ok: false, status: 403, message: 'Batas konfirmasi telah berakhir.' };
+		if (!details.allowGuestCount && attending && attendeeCount !== 1) {
+			return { ok: false, status: 400, message: 'Konfirmasi hanya untuk satu tamu.' };
+		}
 		const invitationId = invitation.id;
 		// Serialize writes per guest, including concurrent retries of the same request.
 		const [guest] = await tx.select({ id: guests.id, max: guests.maxAttendees }).from(guests)

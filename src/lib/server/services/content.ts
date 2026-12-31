@@ -3,7 +3,7 @@ import { and, eq, isNull } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { z } from 'zod';
 import {
-	guests, invitationEvents, invitationPartners, invitations, invitationStories,
+	guests, invitationEvents, invitationMedia, invitationPartners, invitations, invitationStories,
 	giftAccounts, memberships, users
 } from '../db/schema';
 
@@ -112,7 +112,7 @@ export const partnerInput = z.strictObject({
 });
 
 export const eventInput = z.strictObject({
-	kind: z.enum(['akad', 'resepsi', 'other']),
+	kind: z.enum(['akad', 'resepsi', 'unduh-mantu', 'other']),
 	title: text(160),
 	startsAt: z.string().min(1),
 	endsAt: z.string().optional(),
@@ -132,10 +132,11 @@ export const storyInput = z.strictObject({
 });
 
 export const giftInput = z.strictObject({
+	type: z.enum(['bank', 'ewallet', 'address']).default('bank'),
 	position: z.coerce.number().int().min(0).max(999),
 	provider: text(120),
 	accountName: text(160),
-	accountNumber: text(64).regex(/^[0-9A-Za-z .-]{1,64}$/),
+	accountNumber: text(500),
 	visible: z.boolean().default(false)
 });
 
@@ -166,7 +167,7 @@ export async function upsertPartner(db: NodePgDatabase, userId: string, invitati
 	return { ok: true };
 }
 
-export async function createEvent(db: NodePgDatabase, userId: string, invitationId: string, input: unknown): Promise<ContentResult> {
+export async function createEvent(db: NodePgDatabase, userId: string, invitationId: string, input: unknown, eventId?: string): Promise<ContentResult> {
 	const parsed = eventInput.safeParse(input);
 	if (!parsed.success) return contentInvalid;
 	const startsAt = parseDate(parsed.data.startsAt);
@@ -177,12 +178,19 @@ export async function createEvent(db: NodePgDatabase, userId: string, invitation
 		return { ok: false, status: 400, message: 'Zona waktu tidak dikenal.' };
 	}
 	if (!(await assertOwned(db, userId, invitationId))) return contentMissing;
-	await db.insert(invitationEvents).values({
-		id: randomUUID(), invitationId,
+	const values = {
 		kind: parsed.data.kind, title: parsed.data.title,
 		startsAt, endsAt, timeZone: parsed.data.timeZone,
 		venue: parsed.data.venue, address: parsed.data.address, mapUrl: parsed.data.mapUrl ?? null
-	});
+	};
+	if (eventId) {
+		const updated = await db.update(invitationEvents).set(values)
+			.where(and(eq(invitationEvents.id, eventId), eq(invitationEvents.invitationId, invitationId)))
+			.returning({ id: invitationEvents.id });
+		if (!updated.length) return { ok: false, status: 404, message: 'Acara tidak ditemukan.' };
+	} else {
+		await db.insert(invitationEvents).values({ id: randomUUID(), invitationId, ...values });
+	}
 	return { ok: true };
 }
 
@@ -199,9 +207,9 @@ export async function createStory(db: NodePgDatabase, userId: string, invitation
 	const parsed = storyInput.safeParse(input);
 	if (!parsed.success) return contentInvalid;
 	if (!(await assertOwned(db, userId, invitationId))) return contentMissing;
-	const existing = await db.select({ id: invitationStories.id }).from(invitationStories)
+	const existing = await db.select({ position: invitationStories.position }).from(invitationStories)
 		.where(eq(invitationStories.invitationId, invitationId));
-	const position = existing.length;
+	const position = Math.max(-1, ...existing.map(s => s.position)) + 1;
 	await db.insert(invitationStories).values({
 		id: randomUUID(), invitationId, position,
 		title: parsed.data.title, body: parsed.data.body, occurredOn: parsed.data.occurredOn
@@ -227,7 +235,10 @@ export async function deleteStory(db: NodePgDatabase, userId: string, invitation
 	const [row] = await db.select({ id: invitationStories.id }).from(invitationStories)
 		.where(and(eq(invitationStories.id, storyId), eq(invitationStories.invitationId, invitationId)));
 	if (!row) return { ok: false, status: 404, message: 'Cerita tidak ditemukan.' };
-	await db.delete(invitationStories).where(eq(invitationStories.id, storyId));
+	await db.transaction(async tx => {
+		await tx.delete(invitationMedia).where(and(eq(invitationMedia.invitationId, invitationId), eq(invitationMedia.storyId, storyId)));
+		await tx.delete(invitationStories).where(and(eq(invitationStories.id, storyId), eq(invitationStories.invitationId, invitationId)));
+	});
 	return { ok: true };
 }
 
@@ -235,14 +246,14 @@ export async function upsertGift(db: NodePgDatabase, userId: string, invitationI
 	const parsed = giftInput.safeParse(input);
 	if (!parsed.success) return contentInvalid;
 	if (!(await assertOwned(db, userId, invitationId))) return contentMissing;
-	const { position, provider, accountName, accountNumber, visible } = parsed.data;
+	const { position, type, provider, accountName, accountNumber, visible } = parsed.data;
 	const [existing] = await db.select({ id: giftAccounts.id }).from(giftAccounts)
 		.where(and(eq(giftAccounts.invitationId, invitationId), eq(giftAccounts.position, position)));
 	if (existing) {
-		await db.update(giftAccounts).set({ provider, accountName, accountNumber, visible })
+		await db.update(giftAccounts).set({ type, provider, accountName, accountNumber, visible })
 			.where(eq(giftAccounts.id, existing.id));
 	} else {
-		await db.insert(giftAccounts).values({ id: randomUUID(), invitationId, position, provider, accountName, accountNumber, visible });
+		await db.insert(giftAccounts).values({ id: randomUUID(), invitationId, position, type, provider, accountName, accountNumber, visible });
 	}
 	return { ok: true };
 }

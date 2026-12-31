@@ -27,6 +27,7 @@
     "@fontsource/cormorant-infant": "^6.0.1",
     "@fontsource/pinyon-script": "^6.0.1",
     "@fontsource/playfair-display": "^6.0.1",
+    "@lucide/svelte": "1.47.0",
     "drizzle-orm": "0.45.4",
     "image-size": "^2.4.0",
     "pg": "^8",

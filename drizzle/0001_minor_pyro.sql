@@ -1,0 +1,1 @@
+ALTER TABLE "invitations" ADD COLUMN "editor_details" jsonb DEFAULT '{}'::jsonb NOT NULL;

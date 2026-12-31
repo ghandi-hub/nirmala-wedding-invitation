@@ -9,7 +9,8 @@
 	let photos = $derived(invitation.gallery.length ? invitation.gallery : invitation.cover ? [invitation.cover] : []);
 	let paused = $state(false);
 	let now = $state<number | null>(null);
-	let remaining = $derived(first && now !== null ? countdown(first.startsAt, now) : null);
+	let target = $derived(invitation.editorDetails?.countdownTarget || first?.startsAt);
+	let remaining = $derived(target && now !== null ? countdown(target, now) : null);
 
 	onMount(() => {
 		now = Date.now();
@@ -56,7 +57,7 @@
 	</div>
 </section>
 
-{#if first}
+{#if target}
 	<section class="count" aria-label="Hitung mundur">
 		{#if photos.length}
 			<div class="strip" data-reveal="zoom">
@@ -82,7 +83,7 @@
 		</div>
 		<p data-reveal>Di antara tanda kebesaran-Nya, Dia menciptakan pasangan bagimu agar kamu menemukan ketenteraman dan menjadikan di antara kalian rasa kasih dan sayang.</p>
 		<p class="verse">Ar-Rum Ayat 21</p>
-		{#if first.calendarUrl}
+		{#if first?.calendarUrl}
 			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- Validated external calendar or root-relative ICS download. -->
 			<a class="calendar" href={first.calendarUrl} rel="noopener noreferrer" target="_blank">
 				<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
@@ -94,6 +95,7 @@
 	</section>
 {/if}
 
+{#if events.length}
 <section class="events" aria-label="Jadwal pernikahan">
 	{#if invitation.cover}
 		<img class="backdrop" loading="lazy" src={invitation.cover.src} alt="" width={invitation.cover.width} height={invitation.cover.height} />
@@ -121,6 +123,7 @@
 		</article>
 	{/each}
 </section>
+{/if}
 
 <style>
 	section { text-align: center; overflow-wrap: anywhere; color: var(--ink); }

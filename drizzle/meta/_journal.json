@@ -8,6 +8,34 @@
       "when": 1798629584139,
       "tag": "0000_foundation",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798692169389,
+      "tag": "0001_minor_pyro",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798692442342,
+      "tag": "0002_good_reptil",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798692759562,
+      "tag": "0003_nostalgic_sinister_six",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798694443816,
+      "tag": "0004_bouncy_iron_monger",
+      "breakpoints": true
     }
   ]
 }

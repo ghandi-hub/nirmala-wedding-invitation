@@ -1,6 +1,7 @@
 import { and, desc, eq, isNull } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { invitationSchema, slugSchema, type InvitationViewModel } from '../../domain/invitations';
+import { editorDetailsSchema, isRsvpClosed } from '../../domain/editor-details';
 import { resolveTheme } from '../../themes/registry';
 import {
 	giftAccounts, invitationEvents, invitationMedia, invitationPartners, invitations,
@@ -71,7 +72,8 @@ async function projectInvitation(
 	themeSlug: string,
 	version: string,
 	settingsRow: unknown,
-	guestDisplayName: string
+	guestDisplayName: string,
+	preview = false
 ) {
 	let theme;
 	try {
@@ -91,7 +93,7 @@ async function projectInvitation(
 	const stories = await db.select().from(invitationStories)
 		.where(eq(invitationStories.invitationId, invite.id)).orderBy(invitationStories.position);
 	const gifts = await db.select({
-		provider: giftAccounts.provider, accountName: giftAccounts.accountName, accountNumber: giftAccounts.accountNumber
+		type: giftAccounts.type, provider: giftAccounts.provider, accountName: giftAccounts.accountName, accountNumber: giftAccounts.accountNumber
 	}).from(giftAccounts).where(and(eq(giftAccounts.invitationId, invite.id), eq(giftAccounts.visible, true)))
 		.orderBy(giftAccounts.position);
 	const approved = invite.wishesEnabled ? await db.select({
@@ -99,14 +101,26 @@ async function projectInvitation(
 	}).from(wishes).where(and(eq(wishes.invitationId, invite.id), eq(wishes.status, 'approved')))
 		.orderBy(desc(wishes.createdAt), desc(wishes.id)).limit(50) : [];
 	const media = await publicMedia(db, invite.id);
+	const details = editorDetailsSchema.parse(invite.editorDetails);
 	const result = invitationSchema.safeParse({
+		editorDetails: details,
 		slug: invite.slug, title: invite.title, guestDisplayName, cover: media.cover,
-		couple: partners.map(p => ({
+		couple: preview ? [1, 2].map(position => {
+			const p = partners.find(item => item.position === position);
+			return p ? {
+				displayName: p.displayName, fullName: p.fullName?.trim() || undefined,
+				profile: p.profile?.trim() || undefined, familyText: p.familyText?.trim() || undefined,
+				photo: media.profiles.get(p.id)
+			} : { displayName: 'Mempelai ' + position };
+		}) : partners.map(p => ({
 			displayName: p.displayName, fullName: p.fullName?.trim() || undefined,
 			profile: p.profile?.trim() || undefined, familyText: p.familyText?.trim() || undefined,
 			photo: media.profiles.get(p.id)
 		})),
-		events: events.map(e => ({
+		events: preview && !events.length ? [{
+			kind: 'akad', title: 'Contoh acara', startsAt: '2030-01-01T02:00:00.000Z',
+			timeZone: 'Asia/Jakarta', venue: 'Nama tempat', address: 'Alamat acara'
+		}] : events.map(e => ({
 			kind: e.kind, title: e.title, startsAt: e.startsAt.toISOString(), endsAt: e.endsAt?.toISOString(),
 			timeZone: e.timeZone, venue: e.venue, address: e.address,
 			mapUrl: e.mapUrl ?? undefined, calendarUrl: calendarUrl(e, invite.title)
@@ -114,8 +128,8 @@ async function projectInvitation(
 		stories: stories.map(s => ({
 			title: s.title, body: s.body, occurredOn: s.occurredOn ?? undefined, photo: media.stories.get(s.id)
 		})),
-		gallery: media.gallery, audio: media.audio, gifts, closingText: invite.closingText?.trim() || undefined,
-		rsvp: { enabled: invite.rsvpEnabled }, wishes: { enabled: invite.wishesEnabled, approved }
+		gallery: media.gallery, audio: media.audio, gifts: details.giftEnabled ? gifts : [], closingText: invite.closingText?.trim() || undefined,
+		rsvp: { enabled: invite.rsvpEnabled && !isRsvpClosed(details.rsvpDeadline) }, wishes: { enabled: invite.wishesEnabled, approved }
 	});
 	if (!result.success) return null;
 	return { invitation: result.data, themeSlug, version, settings: settings.data, socialImage: media.socialImage };
@@ -158,6 +172,6 @@ export async function loadPreview(db: NodePgDatabase, invitationId: string, gues
 				eq(invitationThemeSettings.themeVersionId, invitations.themeVersionId)
 			)).where(and(eq(invitations.id, invitationId), isNull(invitations.deletedAt)));
 		if (!row) return null;
-		return projectInvitation(tx, row.invite, row.themeSlug, row.version, row.settings, guestDisplayName);
+		return projectInvitation(tx, row.invite, row.themeSlug, row.version, row.settings, guestDisplayName, true);
 	}, { isolationLevel: 'repeatable read', accessMode: 'read only' });
 }

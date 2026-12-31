@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { editorDetailsSchema } from './editor-details';
 import { eventSchema } from './events';
 import { guestNameSchema } from './guests';
 
@@ -23,6 +24,7 @@ const partner = z.strictObject({
 // Construct this projection server-side from published content or an authorized preview.
 // Strict objects reject accidental inclusion of internal IDs, raw guest tokens and credentials.
 export const invitationSchema = z.strictObject({
+	editorDetails: editorDetailsSchema.optional(),
 	slug: slugSchema,
 	title: text(160),
 	couple: z.tuple([partner, partner]),
@@ -31,14 +33,14 @@ export const invitationSchema = z.strictObject({
 	gallery: z.array(photo),
 	stories: z.array(
 		z.strictObject({
-			title: text(160),
-			body: text(5000),
+			title: text(240),
+			body: text(10000),
 			occurredOn: z.iso.date().optional(),
 			photo: photo.optional()
 		})
 	),
 	gifts: z.array(
-		z.strictObject({ provider: text(80), accountName: text(160), accountNumber: text(80) })
+		z.strictObject({ type: z.enum(['bank', 'ewallet', 'address']).optional(), provider: text(120), accountName: text(160), accountNumber: text(500) })
 	),
 	guestDisplayName: guestNameSchema,
 	rsvp: z.strictObject({

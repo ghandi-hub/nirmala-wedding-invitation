@@ -87,3 +87,18 @@
 
 ---
 Peringatan: Jangan melakukan git commit, push, atau deploy tanpa approval pemilik. Batch 2 berkas berubah (lihat git status) siap untuk review dan commit pemilik.
+
+## Penyelarasan editor dengan invitation-web-app
+- [x] Navigasi editor mengikuti bagian Mempelai, Hero & Cover, Pembuka & Quote, Cerita Cinta, Rangkaian Acara, Countdown, Galeri Foto, RSVP, Buku Tamu, Hadiah Digital, Musik Latar, Pilih Tema, dan Publikasi & URL.
+- [x] Form memuat data tersimpan, dengan unggah media MinIO dan payload konten per bagian mengikuti nama field referensi.
+- [x] Pratinjau menerima perubahan teks dari bagian yang sedang diedit. Media mengikuti data tersimpan. Draft yang belum lengkap memakai data contoh khusus pratinjau.
+- [x] Migrasi lokal menambahkan detail editor, kategori hadiah, dan jenis acara Unduh Mantu.
+- [ ] Verifikasi visual dan alur simpan menyeluruh bersama pemilik. Tema yang tersedia tetap Art Sunda.
+
+### Penyesuaian Studio Editor
+
+- Form dan navigasi editor mengikuti komponen referensi invitation-web-app (9079602).
+- Art Sunda tetap menjadi satu-satunya tema. Media dan musik disimpan di MinIO.
+- Dokumen editor lengkap disimpan sebagai draft JSONB dan diproyeksikan ke tabel domain.
+- Verifikasi browser lokal mencakup penyimpanan pasangan dan acara, pemuatan ulang, serta pratinjau langsung.
+- Pemeriksaan TypeScript dan lint dijalankan terpisah. Pengujian menyeluruh dan deployment belum dilakukan.

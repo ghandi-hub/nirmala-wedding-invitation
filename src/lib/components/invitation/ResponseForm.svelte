@@ -60,9 +60,13 @@
           </select>
         </label>
         {#if attending === 'yes'}
-          <label>Jumlah tamu (maksimal {limit ?? 1})
-            <input name="count" type="number" min="1" max={limit ?? 1} value="1" required />
-          </label>
+          {#if invitation.editorDetails?.allowGuestCount === false}
+            <input type="hidden" name="count" value="1" />
+          {:else}
+            <label>Jumlah tamu (maksimal {limit ?? 1})
+              <input name="count" type="number" min="1" max={limit ?? 1} value="1" required />
+            </label>
+          {/if}
         {/if}
       {:else}
         <label>Ucapan<textarea name="body" required rows="3" maxlength="2000"></textarea></label>

@@ -14,7 +14,7 @@ export const handle: Handle = async ({event, resolve}) => {
   }
   const response = await resolve(event);
   response.headers.set('x-content-type-options', 'nosniff');
-  response.headers.set('x-frame-options', 'DENY');
+  response.headers.set('x-frame-options', event.url.pathname.startsWith('/preview/') ? 'SAMEORIGIN' : 'DENY');
   response.headers.set('permissions-policy', 'camera=(), microphone=(), geolocation=()');
   response.headers.set('cross-origin-opener-policy', 'same-origin');
   if (event.url.pathname.startsWith('/invitation/') || event.url.pathname.startsWith('/dashboard')) {

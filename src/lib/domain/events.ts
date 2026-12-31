@@ -16,7 +16,7 @@ const externalLink = z.url({ protocol: /^https$/ }).max(2048);
 
 export const eventSchema = z
 	.strictObject({
-		kind: z.enum(['akad', 'resepsi', 'other']),
+		kind: z.enum(['akad', 'resepsi', 'unduh-mantu', 'other']),
 		title: z.string().trim().min(1).max(160),
 		startsAt: instant,
 		endsAt: instant.optional(),

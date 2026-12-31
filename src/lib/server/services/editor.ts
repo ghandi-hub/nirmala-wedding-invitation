@@ -6,8 +6,8 @@ import { invitationPartners, invitations, memberships, users } from '../db/schem
 export const editorInput = z.strictObject({
   title: z.string().trim().min(1).max(160),
   closingText: z.string().trim().max(2000),
-  rsvpEnabled: z.boolean(), wishesEnabled: z.boolean(), revision: z.coerce.number().int().positive(),
-  partnerOne: z.string().trim().min(1).max(80), partnerTwo: z.string().trim().min(1).max(80)
+  rsvpEnabled: z.boolean().optional(), wishesEnabled: z.boolean().optional(), revision: z.coerce.number().int().positive(),
+  partnerOne: z.string().trim().min(1).max(80).optional(), partnerTwo: z.string().trim().min(1).max(80).optional()
 });
 export type EditorInput = z.infer<typeof editorInput>;
 export type EditorResult = { ok: true; revision: number } | { ok: false; status: 400|403|404|409; message: string };
@@ -27,11 +27,14 @@ export async function updateInvitation(
     if (!invite) return { ok:false, status:404, message:'Undangan tidak ditemukan.' } as const;
     if (invite.revision !== parsed.data.revision) return { ok:false, status:409, message:'Data telah berubah. Muat ulang halaman.' } as const;
     const next = invite.revision + 1;
-    await tx.update(invitations).set({ title:parsed.data.title, closingText:parsed.data.closingText || null, rsvpEnabled:parsed.data.rsvpEnabled, wishesEnabled:parsed.data.wishesEnabled, revision:next, updatedAt:new Date() }).where(eq(invitations.id, invitationId));
+    await tx.update(invitations).set({ title:parsed.data.title, closingText:parsed.data.closingText || null,
+      ...(parsed.data.rsvpEnabled !== undefined ? { rsvpEnabled: parsed.data.rsvpEnabled } : {}),
+      ...(parsed.data.wishesEnabled !== undefined ? { wishesEnabled: parsed.data.wishesEnabled } : {}),
+      revision:next, updatedAt:new Date() }).where(eq(invitations.id, invitationId));
     const partners = await tx.select({id:invitationPartners.id,position:invitationPartners.position}).from(invitationPartners).where(eq(invitationPartners.invitationId, invitationId));
     for (const p of partners) {
       const displayName = p.position === 1 ? parsed.data.partnerOne : parsed.data.partnerTwo;
-      await tx.update(invitationPartners).set({displayName}).where(eq(invitationPartners.id,p.id));
+      if (displayName) await tx.update(invitationPartners).set({displayName}).where(eq(invitationPartners.id,p.id));
     }
     return {ok:true, revision:next} as const;
   });

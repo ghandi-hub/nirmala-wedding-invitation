@@ -1,0 +1,1 @@
+ALTER TABLE "gift_accounts" ADD COLUMN "type" text DEFAULT 'bank' NOT NULL;
