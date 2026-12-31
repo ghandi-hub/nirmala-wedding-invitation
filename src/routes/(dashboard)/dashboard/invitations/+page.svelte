@@ -3,7 +3,7 @@
 	import Badge from '$lib/components/ui/Badge.svelte';
 	import EmptyState from '$lib/components/ui/EmptyState.svelte';
 
-	let { data }: PageProps = $props();
+	let { data, form }: PageProps = $props();
 
 	let query = $state('');
 	let status = $state<'all' | 'published' | 'draft'>('all');
@@ -95,7 +95,7 @@
 									</Badge>
 								</td>
 								<td class="text-base-content/70">Revisi {invite.revision}</td>
-								<td>
+								<td class="text-right">
 									<a
 										href={'/dashboard/invitations/' + invite.id}
 										class="btn btn-ghost btn-sm"
@@ -103,6 +103,10 @@
 									>
 										Kelola
 									</a>
+									<form method="POST" action="?/delete" class="inline" onsubmit={(event) => { if (!confirm('Hapus undangan ini? Undangan akan dipindahkan ke arsip.')) event.preventDefault(); }}>
+										<input type="hidden" name="invitationId" value={invite.id} />
+										<button type="submit" class="btn btn-ghost btn-sm text-error" aria-label="Hapus {invite.title}">Hapus</button>
+									</form>
 								</td>
 							</tr>
 						{/each}
@@ -114,10 +118,7 @@
 		<!-- Mobile List -->
 		<section class="md:hidden space-y-4" aria-label="Daftar undangan">
 			{#each filtered as invite (invite.id)}
-				<a
-					href={'/dashboard/invitations/' + invite.id}
-					class="card bg-base-100 border border-base-300 hover:border-primary transition-colors text-base-content"
-				>
+				<div class="card bg-base-100 border border-base-300 hover:border-primary transition-colors text-base-content">
 					<div class="card-body p-4 gap-2">
 						<div class="flex items-start justify-between gap-3 min-w-0">
 							<div class="min-w-0 flex-1">
@@ -131,9 +132,17 @@
 						<div class="text-sm text-base-content/60">
 							Diperbarui {updatedLabel(invite.updatedAt)}
 						</div>
+						<div class="flex gap-2">
+							<a href={'/dashboard/invitations/' + invite.id} class="btn btn-ghost btn-sm">Kelola</a>
+							<form method="POST" action="?/delete" onsubmit={(event) => { if (!confirm('Hapus undangan ini? Undangan akan dipindahkan ke arsip.')) event.preventDefault(); }}>
+								<input type="hidden" name="invitationId" value={invite.id} />
+								<button type="submit" class="btn btn-ghost btn-sm text-error">Hapus</button>
+							</form>
+						</div>
 					</div>
-				</a>
+				</div>
 			{/each}
 		</section>
 	{/if}
+	{#if form?.message}<div role="status" class="alert alert-success">{form.message}</div>{/if}
 </div>
