@@ -116,7 +116,7 @@
 			{#each filtered as invite (invite.id)}
 				<a
 					href={'/dashboard/invitations/' + invite.id}
-					class="card bg-base-100 border border-base-300 hover:border-primary transition-colors"
+					class="card bg-base-100 border border-base-300 hover:border-primary transition-colors text-base-content"
 				>
 					<div class="card-body p-4 gap-2">
 						<div class="flex items-start justify-between gap-3 min-w-0">

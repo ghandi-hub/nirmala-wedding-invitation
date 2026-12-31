@@ -12,6 +12,9 @@
 	const visibleThemes = $derived(
 		activeCategory === 'Semua' ? data.catalog : data.catalog.filter((t) => t.category === activeCategory)
 	);
+	// Katalog dengan satu tema ditampilkan sebagai kartu lebar (bukan grid yang
+	// menyisakan dua kolom kosong).
+	const singleTheme = $derived(visibleThemes.length === 1 ? visibleThemes[0] : null);
 </script>
 
 <svelte:head>
@@ -48,8 +51,8 @@
 
 		<nav class="hidden md:flex shrink-0" aria-label="Navigasi utama">
 			<ul class="menu menu-horizontal px-1">
-				<li><a href="#katalog">Tema</a></li>
-				<li><a href="#cara-kerja">Cara kerja</a></li>
+				<li><a href="#katalog" class="text-base-content">Tema</a></li>
+				<li><a href="#cara-kerja" class="text-base-content">Cara kerja</a></li>
 			</ul>
 		</nav>
 
@@ -59,7 +62,7 @@
 	</header>
 
 	<main class="flex-1 w-full">
-		<section class="app-container py-12 md:py-20">
+		<section class="app-container py-10 md:py-[4.25rem]">
 			<div class="grid md:grid-cols-2 gap-10 items-center max-w-5xl mx-auto">
 				<div class="text-center md:text-left space-y-5">
 					<p class="section-eyebrow text-primary">Undangan pernikahan digital</p>
@@ -81,7 +84,7 @@
 				<div class="card bg-base-200 border border-base-300 shadow-sm">
 					<div class="card-body p-4">
 						{#if data.catalog[0]}
-							<div class="overflow-hidden rounded-box bg-base-100 aspect-[4/3]">
+							<div class="overflow-hidden rounded-box bg-base-100 aspect-[16/10]">
 								<img
 									src={data.catalog[0].previewAsset}
 									alt="Pratinjau tema {data.catalog[0].displayName}"
@@ -165,7 +168,42 @@
 					{/each}
 				</div>
 
-				{#if visibleThemes.length}
+				{#if singleTheme}
+					<article class="card lg:card-side bg-base-100 border border-base-300 shadow-sm overflow-hidden">
+						<figure class="lg:w-3/5 aspect-[16/10] lg:aspect-auto bg-base-200 relative overflow-hidden">
+							<img
+								src={singleTheme.previewAsset}
+								alt="Pratinjau tema {singleTheme.displayName}"
+								width="960"
+								height="720"
+								class="w-full h-full object-cover"
+							/>
+							{#if singleTheme.slug === 'art-sunda'}
+								<span class="badge badge-primary absolute top-3 left-3">Tema unggulan</span>
+							{/if}
+						</figure>
+						<div class="card-body p-6 lg:p-8 gap-3 justify-center">
+							<p class="text-xs uppercase tracking-wider text-primary font-semibold">
+								{singleTheme.category}
+							</p>
+							<h3 class="card-title text-2xl font-display">{singleTheme.displayName}</h3>
+							<p class="text-base-content/70 leading-relaxed">
+								Tema pertama yang tersedia di katalog. Satu undangan dapat langsung memakai tema ini,
+								lengkap dengan sampul, cerita, acara, galeri, RSVP, dan ucapan.
+							</p>
+							<p class="text-sm text-base-content/60">Versi {singleTheme.version} · Undangan digital</p>
+							<div class="card-actions pt-2">
+								<a
+									href={resolve('/themes/art-sunda')}
+									class="btn btn-primary w-full sm:w-auto"
+									aria-label="Buka pratinjau {singleTheme.displayName}"
+								>
+									Buka pratinjau
+								</a>
+							</div>
+						</div>
+					</article>
+				{:else if visibleThemes.length}
 					<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
 						{#each visibleThemes as theme (theme.slug)}
 							<article class="card bg-base-100 border border-base-300 shadow-sm overflow-hidden">

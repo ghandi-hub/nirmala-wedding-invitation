@@ -63,20 +63,29 @@
 	<div class="drawer-side z-50">
 		<label for="dashboard-drawer" aria-label="Tutup sidebar" class="drawer-overlay"></label>
 		<aside class="min-h-full w-64 bg-base-100 border-r border-base-300 flex flex-col">
-			<a href="/dashboard" class="flex items-center gap-2 px-4 py-5 text-base font-semibold font-display italic">
+			<a
+				href="/dashboard"
+				class="flex items-center gap-2 px-5 pt-5 pb-3 text-base font-semibold font-display italic text-base-content"
+			>
 				<svg aria-hidden="true" viewBox="0 0 120 74" width="28" height="18" fill="none" stroke="currentColor" stroke-width="3" class="text-primary shrink-0">
 					<path d="M60 69Q23 32 60 4Q97 32 60 69ZM60 69Q22 68 17 21Q55 22 60 69ZM60 69Q98 68 103 21Q65 22 60 69Z" />
 				</svg>
 				Kembang Undangan
 			</a>
+			<p class="px-5 pb-4 text-xs text-base-content/55 leading-snug">
+				Ruang kerja pengelola undangan
+			</p>
 
-			<nav aria-label="Navigasi dashboard" class="px-2">
-				<ul class="menu gap-1 w-full">
+			<nav aria-label="Navigasi dashboard" class="px-3 flex-1 flex flex-col">
+				<p class="px-3 pb-2 text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-base-content/45">
+					Menu
+				</p>
+				<ul class="menu gap-1.5 w-full p-0">
 					{#each items as item (item.href)}
 						<li>
 							<a
 								href={item.href}
-								class={isActive(item.href) ? 'active font-semibold' : ''}
+								class="py-3 {isActive(item.href) ? 'active font-semibold' : 'text-base-content'}"
 								aria-current={isActive(item.href) ? 'page' : undefined}
 								onclick={() => (mobileOpen = false)}
 							>
@@ -88,6 +97,15 @@
 						</li>
 					{/each}
 				</ul>
+
+				<div class="mt-auto mx-1 mb-4 rounded-box border border-base-300 bg-base-200/70 p-4">
+					<p class="text-xs font-semibold text-base-content/80">Alur kerja singkat</p>
+					<ol class="mt-2 space-y-1.5 text-xs text-base-content/60 list-decimal list-inside marker:text-primary">
+						<li>Pilih undangan di menu Undangan</li>
+						<li>Lengkapi konten lewat editor</li>
+						<li>Terbitkan, lalu bagikan tautan tamu</li>
+					</ol>
+				</div>
 			</nav>
 
 			<div class="mt-auto p-3 border-t border-base-300 space-y-2">

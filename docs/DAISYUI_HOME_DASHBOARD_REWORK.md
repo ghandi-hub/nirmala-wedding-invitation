@@ -140,3 +140,34 @@ Update `TASKS.md` dan `docs/UI_UX_REWORK_BRIEF.md`. Buat commit kecil. Laporan h
 
 - Body tetap `Times New Roman` pada halaman undangan publik karena preflight global sengaja tidak dipakai untuk isolasi Art Sunda; theme Art Sunda mengatur font sendiri pada root thema.
 - `tests/e2e/media-upload.spec.ts` gagal di lingkungan ini karena MinIO di 127.0.0.1:9000 tidak berjalan (bukan kegagalan UI rework).
+
+## Refinement pasca-audit d1a2bb8
+
+### Root cause kontras (bug nyata)
+
+Token theme sudah benar, tetapi `@layer base` kita memuat `:where(.ui-app) a { color: inherit }` dan tidak ada pernyataan urutan layer. Blok base muncul sesudah output plugin daisyUI, sehingga `inherit` menang atas `.btn-primary { color: var(--btn-fg) }` dan `.menu a.active`, hasilnya teks primary gelap di atas terracotta dan menu aktif gelap di atas coklat.
+
+Perbaikan:
+
+1. `app.css` menambahkan `@layer theme, base, daisyui, components, utilities;` agar urutan layer eksplisit.
+2. Reset `color: inherit` dihapus dari `:where(.ui-app) a` (hanya `text-decoration: inherit` yang tetap).
+3. Anchor polos yang sebelumnya mengandalkan inherit diberi utility `text-base-content` eksplisit: nav home, brand sidebar, baris undangan di overview, kartu undangan mobile, dan item menu non-aktif.
+
+### Hasil contrast check (WCAG 2.1, warna hasil render)
+
+| Elemen | Foreground | Background | Rasio | Ambang |
+| --- | --- | --- | --- | --- |
+| `.btn.btn-primary` | oklch(98.5% 0.012 78) rgb(255,249,241) | oklch(52% 0.115 45) rgb(158,80,43) | 5.52:1 | AA 4.5:1 |
+| `.menu a.active` sidebar | oklch(96% 0.012 78) rgb(246,241,233) | oklch(34% 0.018 62) rgb(63,54,47) | 10.49:1 | AA 4.5:1 |
+
+Sebelum perbaikan keduanya memakai `oklch(0.28 0.021 62)` di kedua peran (sekitar 1.4:1 untuk tombol primary dan 1.2:1 untuk menu aktif), jadi gagal total.
+
+### Refinement visual
+
+1. Dashboard sidebar: label grup "Menu", subjudul ruang kerja, baris menu 45px (naik dari 37px), dan kartu "Alur kerja singkat" yang dijangkar ke bawah. Ruang kosong antara menu dan footer turun dari 332px ke 195px di 900px tinggi. Tidak ada item navigasi baru.
+2. Home hero: padding desktop `py-20` (80px) menjadi `4.25rem` (68px), rasio pratinjau hero `4/3` menjadi `16/10`. Tinggi hero turun dari 637px ke 555px (12.9%).
+3. Katalog satu tema: dirender sebagai kartu lebar `card lg:card-side` (lebar 1024px) dengan deskripsi, bukan satu sel grid 1/3 yang menyisakan dua kolom kosong. Grid 3 kolom tetap dipakai bila tema lebih dari satu.
+
+### Guard tambahan
+
+`tests/e2e/daisyui-runtime.spec.ts` bertambah 3 test: rasio kontras tombol primary, rasio kontras menu aktif, dan tinggi hero plus lebar kartu katalog satu tema.

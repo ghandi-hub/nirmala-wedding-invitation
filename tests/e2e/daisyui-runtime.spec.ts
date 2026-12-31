@@ -224,3 +224,107 @@ test('daisyui runtime: client-side navigation keeps daisyUI styling', async ({ p
 	expect(parseFloat(editorCard!.borderRadius)).toBeGreaterThan(0);
 	expect(editorCard!.backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
 });
+
+// Helper: ubah string warna CSS (rgb/rgba/oklch) menjadi [r,g,b] 0-255 agar bisa
+// dihitung rasio kontras WCAG. Menggunakan canvas browser supaya parsing warna
+// ditangani engine yang sama dengan rendering.
+async function toRgb(page: import('@playwright/test').Page, value: string): Promise<[number, number, number]> {
+	return page.evaluate((input) => {
+		const canvas = document.createElement('canvas');
+		canvas.width = 1;
+		canvas.height = 1;
+		const ctx = canvas.getContext('2d')!;
+		ctx.fillStyle = '#000000';
+		ctx.fillStyle = input;
+		ctx.fillRect(0, 0, 1, 1);
+		const data = ctx.getImageData(0, 0, 1, 1).data;
+		return [data[0], data[1], data[2]] as [number, number, number];
+	}, value);
+}
+
+function relativeLuminance([r, g, b]: [number, number, number]): number {
+	const channel = (v: number) => {
+		const s = v / 255;
+		return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+	};
+	return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+}
+
+function contrastRatio(a: [number, number, number], b: [number, number, number]): number {
+	const la = relativeLuminance(a);
+	const lb = relativeLuminance(b);
+	const lighter = Math.max(la, lb);
+	const darker = Math.min(la, lb);
+	return (lighter + 0.05) / (darker + 0.05);
+}
+
+test('daisyui contrast: primary button memakai teks terang (WCAG AA)', async ({ page }) => {
+	await page.goto('/', { waitUntil: 'networkidle' });
+
+	const colors = await page.evaluate(() => {
+		const el = document.querySelector('.btn.btn-primary');
+		if (!el) return null;
+		const style = getComputedStyle(el);
+		return { fg: style.color, bg: style.backgroundColor };
+	});
+	expect(colors).not.toBeNull();
+
+	const fg = await toRgb(page, colors!.fg);
+	const bg = await toRgb(page, colors!.bg);
+	const ratio = contrastRatio(fg, bg);
+
+	// Teks harus jauh lebih terang dari latar terracotta (bukan gelap di gelap).
+	expect(relativeLuminance(fg)).toBeGreaterThan(relativeLuminance(bg));
+	expect(ratio).toBeGreaterThanOrEqual(4.5);
+});
+
+test('daisyui contrast: menu aktif sidebar memakai foreground terang', async ({ page }) => {
+	await login(page);
+	await page.goto('/dashboard', { waitUntil: 'networkidle' });
+
+	const colors = await page.evaluate(() => {
+		const el = document.querySelector('.menu a.active');
+		if (!el) return null;
+		const style = getComputedStyle(el);
+		return { fg: style.color, bg: style.backgroundColor };
+	});
+	expect(colors).not.toBeNull();
+
+	const fg = await toRgb(page, colors!.fg);
+	const bg = await toRgb(page, colors!.bg);
+	const ratio = contrastRatio(fg, bg);
+
+	expect(relativeLuminance(fg)).toBeGreaterThan(relativeLuminance(bg));
+	expect(ratio).toBeGreaterThanOrEqual(4.5);
+});
+
+test('home: hero lebih ringkas dan katalog satu tema tampil lebar', async ({ page }) => {
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await page.goto('/', { waitUntil: 'networkidle' });
+
+	const hero = await page.evaluate(() => {
+		const section = document.querySelector('main > section');
+		if (!section) return null;
+		const style = getComputedStyle(section);
+		return {
+			height: section.getBoundingClientRect().height,
+			paddingTop: parseFloat(style.paddingTop),
+			paddingBottom: parseFloat(style.paddingBottom)
+		};
+	});
+	expect(hero).not.toBeNull();
+	// Padding hero dikurangi dari 80px ke 68px di desktop.
+	expect(hero!.paddingTop).toBeLessThanOrEqual(70);
+	expect(hero!.paddingBottom).toBeLessThanOrEqual(70);
+
+	const card = await page.evaluate(() => {
+		const el = document.querySelector('#katalog article');
+		if (!el) return null;
+		const style = getComputedStyle(el);
+		return { display: style.display, width: el.getBoundingClientRect().width };
+	});
+	expect(card).not.toBeNull();
+	// Satu tema memakai kartu lebar (card-side), bukan sel grid 1/3.
+	expect(card!.display).toBe('flex');
+	expect(card!.width).toBeGreaterThan(600);
+});

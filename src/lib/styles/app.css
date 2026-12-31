@@ -10,6 +10,13 @@
 @import 'tailwindcss/theme' layer(theme);
 @import 'tailwindcss/utilities' layer(utilities);
 
+/* Urutan layer ditetapkan eksplisit. Tanpa ini, blok @layer base kita muncul
+   setelah output plugin daisyUI sehingga reset dasar (mis. `:where(.ui-app) a
+   { color: inherit }`) menang atas .btn-primary/.menu active, dan teks tombol
+   primary jadi gelap di atas terracotta. Dengan urutan ini base selalu kalah
+   dari komponen daisyUI dan utility. */
+@layer theme, base, daisyui, components, utilities;
+
 /* Font stack dipakai lewat utility font-sans / font-display. Tanpa preflight,
    font default body tetap Times New Roman, jadi font di-set eksplisit pada
    .ui-app di layer base. */
@@ -114,10 +121,11 @@
     line-height: 1.2;
   }
 
-  /* Reset link biru default browser, tapi nol spesifisitas supaya class
-     daisyUI (btn, menu, link, tab) tetap menang. */
+  /* Reset dekorasi link. `color: inherit` sengaja TIDAK dipakai di sini karena
+     pada urutan layer yang berlaku, aturan base ini menang atas komponen
+     daisyUI dan membuat .btn-primary/menu aktif kehilangan kontras. Anchor
+     polos diberi `text-base-content` eksplisit di markup agar tidak biru. */
   :where(.ui-app) a {
-    color: inherit;
     text-decoration: inherit;
   }
 

@@ -56,7 +56,7 @@
 						<li>
 							<a
 								href={'/dashboard/invitations/' + invite.id}
-								class="flex items-center justify-between gap-4 py-3 hover:bg-base-200 rounded-box px-2 -mx-2 transition-colors"
+								class="flex items-center justify-between gap-4 py-3 hover:bg-base-200 rounded-box px-2 -mx-2 transition-colors text-base-content"
 							>
 								<span class="min-w-0">
 									<strong class="block truncate">{invite.title}</strong>
